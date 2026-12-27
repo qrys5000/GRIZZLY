@@ -1,0 +1,8 @@
+{
+  "name": "grizzly",
+  "version": "0.7.1",
+  "private": true,
+  "scripts": {
+    "test": "node test07.cjs && node cloud-test07.cjs && node edge-test07.cjs && node cors-test.cjs && node sw-test07.cjs"
+  }
+}

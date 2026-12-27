@@ -1,0 +1,28 @@
+const cacheName='grizzly-07-v3'
+const files=['./','./index.html','./app.js','./manifest.webmanifest','./icon.png']
+self.addEventListener('install',event=>{
+ event.waitUntil((async()=>{
+  const cache=await caches.open(cacheName)
+  const entries=await Promise.all(files.map(async path=>{
+   const response=await fetch(path,{cache:'no-store',redirect:'error'})
+   if(!response.ok)throw Error('Offline asset '+path)
+   if(path==='./app.js'&&!(await response.clone().text()).includes('function coach7('))throw Error('Old app')
+   if(path.endsWith('/')||path.endsWith('.html')){
+    if(!(await response.clone().text()).includes('app.js'))throw Error('Invalid shell')
+   }
+   return [path,response]
+  }))
+  await Promise.all(entries.map(([path,res])=>cache.put(path,res)))
+  await self.skipWaiting()
+ })())
+})
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ await self.clients.claim()
+ for(const key of await caches.keys())if(key==="grizzly-07-v2"||/^grizzly-0[457]-v1$/.test(key))await caches.delete(key)
+})()))
+self.addEventListener('fetch',event=>{
+ const req=event.request,u=new URL(req.url)
+ if(req.method!=='GET'||u.origin!==location.origin||!files.includes('.'+u.pathname))return
+ event.respondWith(caches.open(cacheName).then(async cache=>(await cache.match(req,{ignoreSearch:true}))||fetch(req)))
+})
+

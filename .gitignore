@@ -1,0 +1,6 @@
+.env*
+*.zip
+*.bundle
+GRIZZLY*.json
+node_modules/
+*.log

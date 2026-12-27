@@ -1,0 +1,11 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict')
+let remote=[],store={},els={},ctx=vm.createContext({localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=v},document:{getElementById:k=>els[k]??={},addEventListener(){}},window:{addEventListener(){}},navigator:{},AbortSignal,alert:console.log,scrollTo(){},setInterval(){},fetch:async(url,opt)=>{
+ const body=opt.body&&JSON.parse(opt.body)
+ if(url.includes('/auth/'))return Response.json({access_token:'test',user:{id:'one'}})
+ if(opt.method==='GET')return Response.json(remote)
+ if(opt.method==='PATCH'&&!url.endsWith('='+ 'eq.'+remote[0].revision))return Response.json([])
+ remote=[body];return Response.json(remote)
+}})
+const run=s=>vm.runInContext(s,ctx)
+run(fs.readFileSync('GRIZZLY-07/app.js','utf8'));run("ask=async()=>true;go(3);$('ref7').value='x'.repeat(20);$('pub7').value='sb_publishable_test';$('email7').value='test';$('pass7').value='secret'")
+;(async()=>{await run('login7()');assert(run('session.user.id==="one"'));assert(!JSON.stringify(store).includes('secret'));await run('push7()');assert.equal(remote[0].revision,1);await run('push7()');assert.equal(remote[0].revision,2);remote[0].revision=4;await run('push7()');assert(run("notice.includes('Konflikt')"));await run('pull7()');assert.equal(run('localStorage.getItem(versionKey())'),'4');console.log('Cloud mock PASS')})()

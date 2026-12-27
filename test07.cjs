@@ -1,0 +1,17 @@
+const fs=require('fs'),vm=require('vm'),src=fs.readFileSync('GRIZZLY-07/app.js','utf8'),assert=require('assert')
+let store={},clock=Date.now(),reload=0
+function start(){
+let els={},env=vm.createContext({document:{getElementById:k=>els[k]??={},addEventListener(){}},window:{addEventListener(){}},navigator:{},location:{reload(){reload++}},localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=v},setInterval(){},scrollTo(){},alert:console.log,Date:class extends Date{constructor(...a){super(...(a.length?a:[clock]))}}})
+let run=s=>vm.runInContext(s,env);run(src);run("ask=async()=>true");return run}
+;(async()=>{
+let r=start();console.log(r('[0,1,2,3].map(i=>{go(i);return $("app").innerHTML.length})'))
+r('setEntry({elements:{kg:{value:75},reps:{value:8},rir:{value:2}}},0)')
+await r('finish()');r=start();assert(r('db.next===1&&db.log[0].sets[0][1]===75'))
+r('weekAt(0);qty(0,2)')
+for(let [i,g] of r('needs()'))await r('buy('+i+','+g+')')
+await r('portion(0)');await r('restore({files:[{text:()=>JSON.stringify(db)}]})');assert(r('localStorage.getItem(key+"-previous")'));await r('undo(0)');assert(r('db.qty[0]===2&&!needs().length&&!d.meals.length'))
+r('weekAt(1);qty(0,1);weekAt(0)');clock+=7*86400000;r=start();assert(r('db.week===monday(0)&&db.qty[0]===1'))
+clock+=86400000;assert(!r('fresh()'));assert(r('d===db.days[day()]'))
+let b=start();r('qty(1,2)');b('qty(1,1)');assert(reload&&start()('db.qty[1]===2'));console.log('PASS')
+})()
+
