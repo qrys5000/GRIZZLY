@@ -45,7 +45,7 @@ $('date').textContent=new Date().toLocaleDateString('pl',{weekday:'short',day:'n
 $('nav').innerHTML=['Dziś','Trening','Dieta','Postępy'].map((t,i)=>btn('<svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round><path d="'+['M3 11L12 3 21 11V21H15V14H9V21H3Z','M2 12H22M5 6V18M8 4V20M16 4V20M19 6V18','M4 3V9Q7 14 10 9V3M7 3V21M19 21V3Q13 7 15 13H19','M4 20V14H7V20ZM11 20V9H14V20ZM18 20V3H21V20Z'][i]+'"/></svg>'+t,'go('+i+')',tab===i?'lit':'')).join('')
 $('app').innerHTML=[home,train,diet,stats][tab]()}
 function home(){
- const values=[sum(2),sum(3),d.steps||0],plan=db.plan[db.next]
+ const g=db.goals,values=[sum(2),sum(3),d.steps||0],plan=db.plan[db.next]
  const rings=values.map((v,i)=>{
  const unit=[' kcal',' g',''][i],goal=db.goals[i],pct=Math.min(100,v/goal*100)
  return '<div><div class="dial" style="--pct:'+pct+'%"><b>'+v+'</b></div><b>'+['Energia','Białko','Kroki'][i]+'</b><small>z '+goal+unit+'</small></div>'
