@@ -1,6 +1,6 @@
 {
   "name": "grizzly",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "private": true,
   "scripts": {
     "test": "node test07.cjs && node cloud-test07.cjs && node edge-test07.cjs && node cors-test.cjs && node sw-test07.cjs && node features10.cjs && node month10.cjs && node report10.cjs && node profiles11.cjs"

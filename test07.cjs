@@ -15,3 +15,13 @@ clock+=86400000;assert(!r('fresh()'));assert(r('d===db.days[day()]'))
 let b=start();r('qty(1,2)');b('qty(1,1)');assert(reload&&start()('db.qty[1]===2'));console.log('PASS')
 })()
 
+
+{
+ const ui=start()
+ assert.equal(ui('home().split("class=\\"dial\\"").length-1'),3)
+ assert(ui('diet().includes("gallery9")&&train().includes("Zapisz serię")'))
+ assert(ui('weightChart12("2000-02").includes("dwóch")'))
+ ui('db.days["2000-02-01"]={weight:78};db.days["2000-02-29"]={weight:78}')
+ assert(ui('weightChart12("2000-02").includes("polyline")&&!weightChart12("2000-02").includes("NaN")'))
+ console.log('Wilderness views PASS')
+}
