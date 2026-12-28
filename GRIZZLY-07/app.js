@@ -24,7 +24,7 @@ let v=[sum(2),sum(3),d.steps||0],colors=['#ff437f','#bdff32','#29e3ef'],g=db.goa
 let rings=v.map((n,i)=>{let r=100-i*27;return '<g stroke="'+colors[i]+'" stroke-width="23" fill="none"><circle opacity=".18" cx="115" cy="115" r="'+r+'"/>'+(n?'<circle transform="rotate(-90 115 115)" cx="115" cy="115" r="'+r+'" pathLength="100" stroke-linecap="round" stroke-dasharray="'+Math.min(100,n/g[i]*100)+' 100"/>':'')+'</g>'}).join('')
 return '<h1>Dzisiaj</h1>'+card('<strong>'+advice()+'</strong><br><small>Ostatni trening · '+(db.log.length?esc(db.log[0].date):'brak wpisu')+'</small>')+'<svg style="display:block;width:58%;margin:auto" viewBox="0 0 230 230">'+rings+'</svg>'+card(v.map((n,i)=>row('<b style="color:'+colors[i]+'">● '+['Energia','Białko','Kroki'][i]+'</b>','<b>'+n+' / '+g[i]+[' kcal',' g',''][i]+'</b>')).join('<hr>'))+
 row(btn('＋ Posiłek','go(2)','main'),btn('Trening '+('AB'[db.next])+' →','go(1)','main'))+
-card('<h2>Jak się czujesz?</h2>'+form('checkin(this)',row(field('Sen · godz.','sleep',d.sleep),field('Kroki','steps',d.steps||0,1))+'<label>Energia<select name=feel>'+['Dobra','Średnia','Niska'].map((t,i)=>'<option '+(d.feel===i?'selected':'')+'>'+t+'</option>').join('')+'</select></label><label><input style="width:auto" type=checkbox name=pain '+(d.pain?'checked':'')+'> Ból lub niestabilność</label>','Zapisz dzień')+'<p>'+advice()+'</p>')+
+card('<h2>Jak się czujesz?</h2>'+fold('Wklej dane ze Skrótów iOS','<p>Data, czas snu i kroki z dzisiaj. Przykład formatu</p><label>'+day()+';07:30;6200<input id=health9 autocomplete=off></label>'+btn('Uzupełnij pola','health9()')+'<p role=status id=healthStatus9></p>')+form('checkin(this)',row(field('Sen · godz.','sleep',d.sleep),field('Kroki','steps',d.steps||0,1))+'<label>Energia<select name=feel>'+['Dobra','Średnia','Niska'].map((t,i)=>'<option '+(d.feel===i?'selected':'')+'>'+t+'</option>').join('')+'</select></label><label><input style="width:auto" type=checkbox name=pain '+(d.pain?'checked':'')+'> Ból lub niestabilność</label>','Zapisz dzień')+'<p>'+advice()+'</p>')+
 card(fold('Cele dzienne',form('targets(this)',field('kcal','k',g[0])+field('Białko · g','p',g[1])+field('Kroki','s',g[2]),'Zmień cele')))}
 function targets(f){let a=['k','p','s'].map(k=>num(f,k));if(a.every(x=>x>0))db.goals=a;else return alert('Wpisz dodatnie cele');go()}
 function checkin(f){if(num(f,'sleep')>24)return alert('Sprawdź godziny snu');Object.assign(d,{sleep:num(f,'sleep'),steps:num(f,'steps'),feel:f.feel.selectedIndex,pain:f.pain.checked});render();save()}
@@ -39,14 +39,14 @@ if(!last.pain&&!d.pain&&d.sleep>=7&&d.feel===0&&n!=='Dead bug'&&a.length===2&&a[
 if(Math.min(...r)>=9)msg='Przy stabilnej technice rozważ najmniejszy dostępny przyrost.'
 else if(Math.min(...r)>=5){r[r.indexOf(Math.min(...r))]++;msg='Cel przy tym samym ciężarze: '+r.join(' / ')}}
 return 'Ostatnio '+a.map(s=>s[1]+' kg × '+s[2]+' (RIR '+s[3]+')').join(' · ')+'<br>'+msg}
-function train(){let plan=db.plan[db.next];return '<h1>Trening '+('AB'[db.next])+'</h1><p><strong>'+d.sets.length+' zapisanych serii</strong> · '+plan.length+' ćwiczeń</p>'+row('<small>Przerwa</small>',[60,90,120].map(v=>btn(v+' s','pauseFor('+v+')',v===(db.pause||90)?'chip lit':'chip')).join(''))+'<p>'+advice()+'</p><p>5 min rozgrzewki · 2 serie po 5–9 w komfortowym zakresie · 10 min marszu lub roweru. Do oceny barku pomijamy ciężkie wyciskania. RIR oznacza powtórzenia w zapasie.</p>'+plan.map((n,i)=>{let g=Object.prototype.hasOwnProperty.call(guides,n)?guides[n]:null;return card(row('<h2>'+esc(n)+'</h2>',g?'<a target=_blank rel=noreferrer href="https://www.youtube.com/watch?v='+g[0]+'">▶ Film</a>':'')+(g?'<small>'+g[1]+'</small>':'')+'<p>'+hint(n)+'</p>'+d.sets.map((s,j)=>s[0]===n?row('<strong>'+s[1]+' kg × '+s[2]+' · RIR '+s[3]+'</strong>',btn('Cofnij','removeSet('+j+')','chip')):'').join('')+form('setEntry(this,'+i+')',row(field('kg','kg',n==='Dead bug'?0:d.sets.filter(s=>s[0]===n).slice(-1)[0]?.[1]),field('Powt.','reps','',1)+field('RIR','rir','',1)),'＋ Zapisz serię')+btn('Edytuj plan','change('+i+')','chip'))}).join('')+
+function train(){let plan=db.plan[db.next];return '<h1>Trening '+('AB'[db.next])+'</h1><p><strong>'+d.sets.length+' zapisanych serii</strong> · '+plan.length+' ćwiczeń</p>'+row('<small>Przerwa</small>',[60,90,120].map(v=>btn(v+' s','pauseFor('+v+')',v===(db.pause||90)?'chip lit':'chip')).join(''))+'<p>'+advice()+'</p><p>5 min rozgrzewki · 2 serie po 5–9 w komfortowym zakresie · 10 min marszu lub roweru. Do oceny barku pomijamy ciężkie wyciskania. RIR oznacza powtórzenia w zapasie.</p>'+plan.map((n,i)=>{let g=Object.prototype.hasOwnProperty.call(guides,n)?guides[n]:null;return card(row('<h2>'+esc(n)+'</h2>',g?'<a target=_blank rel=noreferrer href="https://www.youtube.com/watch?v='+g[0]+'">▶ Film</a>':'')+(g?'<small>'+g[1]+'</small>':'')+'<p>'+hint(n).split('<br>')[0]+'</p><p class=goal9>'+goal9(n)+'</p>'+d.sets.map((s,j)=>s[0]===n?row('<strong>'+s[1]+' kg × '+s[2]+' · RIR '+s[3]+'</strong>',btn('Cofnij','removeSet('+j+')','chip')):'').join('')+form('setEntry(this,'+i+')',row(field('kg','kg',n==='Dead bug'?0:undefined),field('Powt.','reps','',1)+field('RIR','rir','',1)),'＋ Zapisz serię')+btn('Edytuj plan','change('+i+')','chip'))}).join('')+
 btn('＋ Dodaj ćwiczenie','change(-1)')+btn('Zakończ trening','finish()','main')}
 async function change(i){let p=db.plan[db.next],n=await ask('Nazwa w planie. Puste pole usuwa ćwiczenie z planu. Zapisane serie pozostają.',p[i]||'');if(n===null)return;n=n.trim();if(n&&p.includes(n))return;if(n)i<0?p.push(n):p[i]=n;else if(i>=0)p.splice(i,1);save();render()}
 function setEntry(f,i){let s=[db.plan[db.next][i],...['kg','reps','rir'].map(k=>num(f,k))];if(!s[2])return alert('Podaj liczbę powtórzeń');d.sets.push(s);until=Date.now()+(db.pause||90)*1000;save();render()}
 setInterval(()=>{let t=Math.ceil((until-Date.now())/1000);$('rest').hidden=t<=0;$('rest').textContent='Przerwa '+t+' s ×'},300)
 async function finish(){if(!d.sets.length)return alert('Zapisz serię');if(!await ask('Zakończyć sesję i zmienić trening?'))return;db.log.unshift({date:day(),type:'AB'[db.next],sets:d.sets,pain:d.pain||await ask('Czy wystąpił ból lub niestabilność?',undefined,'Tak','Nie')});db.next=1-db.next;d.sets=[];until=0;save();go(3);if(auto7&&session)analyze7(true)}
-function diet(){let left=db.goals[0]-sum(2);return '<h1>'+Math.abs(left)+' kcal</h1><small>'+(left<0?'Ponad cel':'Pozostało')+' · Białko '+sum(3)+' / '+db.goals[1]+' g</small><progress max="'+db.goals[0]+'" value="'+sum(2)+'"></progress>'+card('<h2>Dodaj do dziennika</h2>'+form('eat(this)','<select name=item>'+db.food.map((a,i)=>'<option value="'+i+'">'+esc(a[0])+' · '+fmt(a[3])+' g w domu</option>').join('')+'</select>'+field('Porcja · g','grams',100)+'<label><input style="width:auto" name=stock type=checkbox> Odejmij z lodówki</label>','Dodaj posiłek')+'<small>Produkty startowe mają orientacyjne wartości. Dodaj własne z etykiety.</small>')+
-card('<h2>Dzisiaj</h2>'+ (d.meals.map((m,i)=>row('<div>'+esc(m[0])+' · '+m[1]+' g<br><small>'+Math.round(m[1]*m[2]/100)+' kcal · '+fmt(m[1]*m[3]/100)+' g białka</small></div>',btn('Cofnij','undo('+i+')','chip'))).join('<hr>')||'Brak wpisów'))+
+function diet(){let left=db.goals[0]-sum(2);return '<h1>'+Math.abs(left)+' kcal</h1><small>'+(left<0?'Ponad cel':'Pozostało')+' · Białko '+sum(3)+' / '+db.goals[1]+' g</small><progress max="'+db.goals[0]+'" value="'+sum(2)+'"></progress>'+scanner9()+card('<h2>Dodaj do dziennika</h2>'+form('eat(this)','<select name=item>'+db.food.map((a,i)=>'<option value="'+i+'">'+esc(a[0])+' · '+fmt(a[3])+' g w domu</option>').join('')+'</select>'+field('Porcja · g','grams',100)+'<label><input style="width:auto" name=stock type=checkbox> Odejmij z lodówki</label>','Dodaj posiłek')+'<small>Produkty startowe mają orientacyjne wartości. Dodaj własne z etykiety.</small>')+
+card('<h2>Dzisiaj</h2>'+ (d.meals.map((m,i)=>row('<div>'+esc(m[0].replace(/ \[ml\]$/,''))+' · '+m[1]+(m[0].endsWith(' [ml]')?' ml':' g')+'<br><small>'+Math.round(m[1]*m[2]/100)+' kcal · '+fmt(m[1]*m[3]/100)+' g białka</small></div>',btn('Cofnij','undo('+i+')','chip'))).join('<hr>')||'Brak wpisów'))+
 card(fold('＋ Własny produkt lub danie',form('addfood(this)',txt('Nazwa','title1')+row(field('kcal / 100 g','k'),field('Białko / 100 g','p'))+field('Zapas · g','g',0),'Zapisz produkt')))+
 card('<h2>Moja lodówka</h2>'+db.food.map((a,i)=>row(esc(a[0]),btn(fmt(a[3])+' g  ＋','stock('+i+')','chip'))).join(''))+
 shop()}
@@ -60,7 +60,7 @@ async function undo(i){
 }
 function addfood(f){db.food.push([f.title1.value,...['k','p','g'].map(k=>num(f,k))]);go()}
 async function stock(i){let v=await ask('Nowy łączny zapas w gramach',db.food[i][3]);if(v===null)return;let n=Number(v.replace(',','.'));if(Number.isFinite(n)&&n>=0)db.food[i][3]=n;save();render()}
-function stats(){return '<h1>Postępy</h1>'+coach7()+card(fold('Ustawienia i diagnostyka', '<p>GRIZZLY 0.7 · '+(navigator.onLine?'Online':'Bez sieci')+'<br>Wpisy lokalne · '+Object.keys(db.days).length+' dni<br>Przerwa · '+(db.pause||90)+' s</p>'+btn('Sprawdź aktualizacje','updateApp()')+'<p>Cele zmienisz w zakładce Dziś, a czas przerwy w Treningu.</p>'))+trends()+card(form('measure(this)',row(field('Waga · kg','weight',d.weight),field('Pas · cm','waist',d.waist)),'Zapisz pomiar'))+card('<h2>Historia dni</h2>'+Object.entries(db.days).reverse().map(([k,a])=>'<p>'+esc(k)+' · '+(a.weight?a.weight+' kg / '+a.waist+' cm · ':'')+(a.sleep!=null?a.sleep+' h snu · '+a.steps+' kroków · ':'')+a.meals.length+' wpisów diety</p>').join(''))+card('<h2>Sesje · '+db.log.length+'</h2>'+db.log.map(l=>fold(esc(l.date)+' · '+esc(l.type),l.sets.map(s=>'<p>'+esc(s[0])+' · '+s[1]+' kg × '+s[2]+' · RIR '+s[3]+'</p>').join(''))).join(''))+card('<h2>Kopia lokalna</h2><p>Usunięcie danych przeglądarki może skasować dziennik. Zapisuj kopię w prywatnym miejscu. Plik jest niezaszyfrowany.</p>'+btn('Eksportuj JSON','backup()')+'<label>Przywróć własną kopię<input type=file accept=".json" ></label>')}
+function stats(){return '<h1>Postępy</h1>'+panel10()+coach7()+card(fold('Ustawienia i diagnostyka', '<p>GRIZZLY 0.10 · '+(navigator.onLine?'Online':'Bez sieci')+'<br>Wpisy lokalne · '+Object.keys(db.days).length+' dni<br>Przerwa · '+(db.pause||90)+' s</p>'+btn('Sprawdź aktualizacje','updateApp()')+'<p>Cele zmienisz w zakładce Dziś, a czas przerwy w Treningu.</p>'))+trends()+card(form('measure(this)',row(field('Waga · kg','weight',d.weight),field('Pas · cm','waist',d.waist)),'Zapisz pomiar'))+card('<h2>Historia dni</h2>'+Object.entries(db.days).reverse().map(([k,a])=>'<p>'+esc(k)+' · '+(a.weight?a.weight+' kg / '+a.waist+' cm · ':'')+(a.sleep!=null?a.sleep+' h snu · '+a.steps+' kroków · ':'')+a.meals.length+' wpisów diety</p>').join(''))+card('<h2>Sesje · '+db.log.length+'</h2>'+db.log.map(l=>fold(esc(l.date)+' · '+esc(l.type),l.sets.map(s=>'<p>'+esc(s[0])+' · '+s[1]+' kg × '+s[2]+' · RIR '+s[3]+'</p>').join(''))).join(''))+card('<h2>Kopia lokalna</h2><p>Usunięcie danych przeglądarki może skasować dziennik. Zapisuj kopię w prywatnym miejscu. Plik jest niezaszyfrowany.</p>'+btn('Eksportuj JSON','backup()')+'<label>Przywróć własną kopię<input type=file accept=".json" ></label>')}
 function measure(f){d.weight=num(f,'weight');d.waist=num(f,'waist');go()}
 function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='GRIZZLY-'+day()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 async function restore(f,before=baseline){try{let raw=await f.files[0].text(),obj=JSON.parse(raw);let numOk=n=>Number.isFinite(n)&&n>=0,nums=a=>a.every(numOk),sets=a=>a.every(s=>typeof s[0]==='string'&&s.length===4&&nums(s.slice(1)));if(!obj||!Array.isArray(obj.log)||!Array.isArray(obj.food)||!Array.isArray(obj.plan)||!Array.isArray(obj.goals)||!obj.goals.every(x=>Number.isFinite(x)&&x>0)||!obj.days||Array.isArray(obj.days)||typeof obj.days!=='object'||!Object.keys(obj.days).every(x=>/^\d{4}-\d{2}-\d{2}$/.test(x))||(obj.pause!=null&&![60,90,120].includes(obj.pause))||![0,1].includes(obj.next)||obj.plan.length!==2||!obj.plan.every(p=>p.every(n=>typeof n==='string'))||obj.food.length<8||!obj.food.every(a=>a.length===4&&typeof a[0]==='string'&&nums(a.slice(1)))||obj.goals.length!==3||!nums(obj.goals)||!obj.log.every(l=>sets(l.sets))||!Object.values(obj.days).every(a=>sets(a.sets)&&a.meals.every(m=>(m.length===5||(m.length===9&&typeof m[5]==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(m[6])&&Number.isInteger(m[7])&&recipes[m[7]]&&typeof m[8]==="boolean"))&&nums(m.slice(1,4))&&Number.isInteger(m[4])&&m[4]>=-1&&m[4]<obj.food.length)&&['sleep','weight','waist','steps','feel'].every(k=>a[k]==null||numOk(a[k]))))throw Error();if(!await ask('Zastąpić lokalny dziennik kopią? Najpierw wyeksportuj ważne wpisy.'))return;if(!fresh()||before!==baseline)return;localStorage.setItem(key+'-previous',baseline||JSON.stringify(db));localStorage.setItem(key,raw);baseline=raw;db=obj;prepare();until=0;go(0);return true}catch{alert('Nie udało się odczytać kopii.')}}
@@ -113,10 +113,10 @@ let a=days.map(x=>x[1][k]).filter(Number.isFinite).slice(-14)
 if(!a.length)return '<p>'+name+' · brak danych</p>'
 let min=Math.min(...a),max=Math.max(...a),delta=fmt(a[a.length-1]-a[0])
 return row('<b>'+name+' · '+a[a.length-1]+' '+u+'</b>','<small>'+(a.length>1?'Zmiana '+(delta>0?'+':'')+delta+' '+u:'Pierwszy pomiar')+'</small>')+'<div style="display:flex;align-items:end;gap:4px;height:53px;margin:6px 0 18px">'+a.map(v=>'<span style="flex:1;max-width:23px;border-radius:4px;background:var(--c);height:'+(10+40*(v-min)/(max-min||1))+'px"></span>').join('')+'</div>'}).join('')+'<small>Do 14 wpisów, od najstarszego. Zmiana od pierwszego widocznego pomiaru.</small>')}
-const commands={login7,logout7,push7,pull7,analyze7,updateApp,weekAt,showList,pauseFor,go,change,finish,undo,stock,backup,buy,qty,portion,removeSet:i=>{d.sets.splice(i,1);save();render()}}
+const commands={draft10,copy10,health9,lookup9,draft8,copy8,login7,logout7,push7,pull7,analyze7,updateApp,weekAt,showList,pauseFor,go,change,finish,undo,stock,backup,buy,qty,portion,removeSet:i=>{d.sets.splice(i,1);save();render()}}
 document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if(!b||!fresh())return;let [,k,args]=b.dataset.action.match(/^(\w+)\(([-\d,]*)\)$/);commands[k](...(args?args.split(',').map(Number):[]))})
-document.addEventListener('submit',e=>{e.preventDefault();if(!fresh())return;let f=e.target;let [,k,i]=f.dataset.send.match(/^(\w+)\(this,?(\d*)\)$/);({measure,targets,checkin,setEntry,eat,addfood})[k](f,+i)})
-document.addEventListener('change',e=>{if(e.target.type==='file')restore(e.target)})
+document.addEventListener('submit',e=>{e.preventDefault();if(!fresh())return;let f=e.target;let [,k,i]=f.dataset.send.match(/^(\w+)\(this,?(\d*)\)$/);({saveProduct9,measure,targets,checkin,setEntry,eat,addfood})[k](f,+i)})
+document.addEventListener('change',e=>{if(e.target.id==='photo9')photo9(e.target);else if(e.target.type==='file')restore(e.target)})
 $('rest').onclick=()=>until=0
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()})
 function pauseFor(v){db.pause=v;save();render()}
@@ -144,10 +144,10 @@ function report7(){
 }
 function coach7(){
  let r=report7(),l=db.log[0]
- return card('<small>GRIZZLY 0.7 · OSTATNIE 7 DNI</small><h2>'+r.sessions+' sesji · '+r.sets+' serii · '+r.reps+' powt.</h2><p>Średni sen · '+(r.sleep===null?'brak wpisów':r.sleep+' h')+'</p>'+
+ return card('<small>GRIZZLY 0.10 · OSTATNIE 7 DNI</small><h2>'+r.sessions+' sesji · '+r.sets+' serii · '+r.reps+' powt.</h2><p>Średni sen · '+(r.sleep===null?'brak wpisów':r.sleep+' h')+'</p>'+
  (l?fold('Ostatnia sesja · '+esc(l.date),[...new Set(l.sets.map(s=>s[0]))].map(n=>'<p><b>'+esc(n)+'</b><br>'+hint(n)+'</p>').join('')):'<p>Po zakończeniu treningu zobaczysz tu podsumowanie.</p>')+
- '<hr><h2>Trener AI</h2><p>Wysyłasz pytanie, wyniki do 3 sesji, średni sen, energię i informację o bólu do OpenAI przez Supabase. Odpowiedź nie zmienia planu.</p>'+
- (session?'<label><input id="auto7" type="checkbox" style="width:auto" '+(auto7?'checked':'')+'> Analizuj automatycznie po zakończeniu treningu do wylogowania (płatne API)</label><textarea id="question7" maxlength="400" placeholder="Co zmieniło się od poprzedniej sesji?" style="width:100%;font:inherit;padding:12px;border-radius:12px"></textarea>'+btn('Analizuj z AI','analyze7()','main'):'<small>Wymaga połączenia z kontem i aktywnego API.</small>')+
+ "<hr><h2>Zapytaj w ChatGPT</h2><p>Bez opłat API. Raport zawiera wyniki do 3 treningów, bez informacji o bólu i śnie. Wklej go w swoim czacie.</p><label>Twoje pytanie<textarea id=\"ask8\" maxlength=\"800\" rows=\"2\" style=\"width:100%;font:inherit\" placeholder=\"Co poprawić na następnym treningu?\"></textarea></label>"+btn('Przygotuj raport','draft8()','main')+'<div id="preview8" hidden><label>Raport do edycji<textarea id="out8" rows="8" style="width:100%;font:inherit"></textarea></label>'+btn('Kopiuj raport','copy8()','main')+'<p id="note8" role="status"></p></div><hr><h2>Trener AI · płatne API</h2><p>Wysyłasz pytanie, wyniki do 3 sesji, średni sen, energię i informację o bólu do OpenAI przez Supabase. Odpowiedź nie zmienia planu.</p>'+
+ (session?'<label><input id="auto7" type="checkbox" style="width:auto" '+(auto7?'checked':'')+'> Analizuj automatycznie po zakończeniu treningu do wylogowania (płatne API)</label><textarea id="question7" maxlength="400" placeholder="Co zmieniło się od poprzedniej sesji?" style="width:100%;font:inherit;padding:12px;border-radius:12px"></textarea>'+btn('Analizuj przez płatne API','analyze7()','main'):'<small>Wymaga połączenia z kontem i aktywnego API.</small>')+
  '<p id="reply7" style="white-space:pre-wrap" aria-live="polite"></p>')+
  card('<h2>'+ (session?'Konto połączone':'Dziennik lokalny')+'</h2><p id="status7" role="status">'+esc(notice)+'</p>'+
  (session?'<p>Pobierz przed edycją na drugim urządzeniu. Wyślij po zmianach. Każda kopia obejmuje cały dziennik.</p>'+row(btn('↓ Pobierz','pull7()'),btn('↑ Wyślij','push7()'))+btn('Wyloguj','logout7()'):'<p>Opcjonalna synchronizacja ręczna. Dane pozostają na urządzeniu po wylogowaniu.</p>'+fold('Zaloguj do GRIZZLY','<label>E-mail<input id="email7" type="email" autocomplete="username"></label><label>Hasło konta GRIZZLY<input id="pass7" type="password" autocomplete="current-password"></label>'+btn('Zaloguj','login7()','main'))))
@@ -204,3 +204,179 @@ prepare();render()
 if(window.isSecureContext && 'serviceWorker' in navigator){
  let controlled=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(controlled)location.reload()});navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>$('mode').textContent='Gotowe offline').catch(()=>$('mode').textContent='Tryb online')
 }
+
+function draft8(){
+ const r=report7(), q=$('ask8').value.trim()||'Porównaj powtarzające się ćwiczenia i zaproponuj priorytet na kolejny trening. Zaznacz, jeśli brakuje danych.'
+ const rows=['GRIZZLY · '+day(),q,'Ostatnie 7 dni: '+r.sessions+' sesji, '+r.sets+' serii, '+r.reps+' powtórzeń.','Ostatnie 3 zapisane sesje (mogą być starsze). Format: ćwiczenie | kg | powtórzenia | RIR.']
+ for(const l of db.log.slice(0,3)){
+  rows.push(l.date+' · '+l.type,...l.sets.map(a=>a.slice(0,4).map(v=>v??'–').join(' | ')))
+ }
+ if(!db.log.length)rows.push('Brak zakończonych treningów.')
+ const out=$('out8')
+ out.value=rows.join('\n')
+ $('preview8').hidden=false
+ $('note8').textContent='Sprawdź treść przed skopiowaniem.'
+}
+async function copy8(){
+ const out=$('out8')
+ try{await navigator.clipboard.writeText(out.value);$('note8').textContent='Skopiowano. Wklej w rozmowie w projekcie Trening.'}
+ catch{out.focus();out.select();$('note8').textContent='Wybierz Kopiuj w menu zaznaczenia.'}
+}
+function validCode9(s){
+ return /^(\d{8}|\d{12}|\d{13})$/.test(s)&&[...s].reverse().reduce((a,c,i)=>a+Number(c)*(i%2?3:1),0)%10===0
+}
+function line9(bits){
+ const patterns=['3211','2221','2122','1411','1132','1231','1114','1312','1213','3112']
+ const parity=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL']
+ let runs=[],prev=0
+ for(let b of bits){if(b!==prev){runs.push(1);prev=b}else if(runs.length)runs[runs.length-1]++}
+ for(let i=0;i+42<runs.length;i+=2)for(let half of [6,4]){
+  let end=i+10+8*half
+  if(end>=runs.length)continue
+  let m=(runs[i]+runs[i+1]+runs[i+2])/3
+  if(m<1.1||i&&runs[i-1]<3*m||runs[end+1]<3*m)continue
+  if([0,1,2,3+4*half,4+4*half,5+4*half,6+4*half,7+4*half,8+8*half,9+8*half,10+8*half].some(k=>Math.abs(runs[i+k]/m-1)>.72))continue
+  let num='',p=''
+  for(let j=0;j<2*half;j++){
+   let k=i+3+4*j+(j>=half?5:0),a=runs.slice(k,k+4),w=a.reduce((s,v)=>s+v,0)/7
+   if(Math.abs(w/m-1)>.42)break
+   let ds=a.map(x=>Math.round(x/w)).join(''),v=patterns.indexOf(ds)
+   if(v<0&&j<half&&half===6){v=patterns.indexOf([...ds].reverse().join(''));p+='G'}else if(j<half)p+='L'
+   if(v<0)break
+   num+=v
+  }
+  if(num.length!==2*half)continue
+  if(half===6)num=String(parity.indexOf(p))+num
+  if(validCode9(num))return num
+ }
+}
+async function photo9(input){
+ const f=input.files[0], msg=$('scanMsg'),code=$('ean9')
+ if(!f)return
+ input.value='';msg.textContent='Odczytuję zdjęcie…'
+ const im=new Image(),url=URL.createObjectURL(f)
+ try{
+  im.src=url;await im.decode()
+  const canvas=document.createElement('canvas'),scale=Math.min(1,1800/Math.max(im.width,im.height))
+  const w=canvas.width=Math.round(im.width*scale),h=canvas.height=Math.round(im.height*scale),ctx=canvas.getContext('2d',{willReadFrequently:true})
+  ctx.drawImage(im,0,0,w,h)
+  let votes={}
+  for(let vertical of [false,true])for(let i=10;i<91;i+=2){
+   let pixels=vertical?ctx.getImageData(Math.floor(w*i/100),0,1,h).data:ctx.getImageData(0,Math.floor(h*i/100),w,1).data
+   let grey=Array.from({length:pixels.length/4},(_,j)=>pixels[j*4+1]),lo=Math.min(...grey),hi=Math.max(...grey)
+   if(hi-lo<45)continue
+   for(let t of [.5,.4,.6]){
+    let bits=grey.map(x=>+(x<lo+(hi-lo)*t)),v=line9(bits)||line9(bits.reverse())
+    if(!v)continue
+    votes[v]=(votes[v]||0)+1
+    if(votes[v]>=2){code.value=v;msg.textContent='Porównaj cyfry z opakowaniem i wybierz Szukaj.';return}
+    break
+   }
+  }
+  throw Error()
+ }catch{msg.textContent='Nie odczytano kodu. Zrób zdjęcie z bliska, na wprost, lub wpisz cyfry.'}
+ finally{URL.revokeObjectURL(url)}
+}
+function scanner9(){
+ return card('<small>01 / PRODUKT</small><h2>Skanuj kod kreskowy</h2><p>Zrób zdjęcie całego kodu EAN na wprost. Zdjęcie zostaje na urządzeniu.</p><label class="camera9">Zrób zdjęcie kodu<input type="file" id="photo9" accept="image/*" capture="environment"></label><label>Kod z opakowania<input id="ean9" inputmode="numeric" maxlength="13" placeholder="8, 12 lub 13 cyfr"></label>'+btn('Szukaj w Open Food Facts','lookup9()','main')+'<p id="scanMsg" role="status">Do bazy trafi tylko numer produktu.</p><small>Dane · <a href="https://world.openfoodfacts.org/" target="_blank" rel="noreferrer">Open Food Facts</a> · ODbL</small><div id="product9"></div>')
+}
+async function lookup9(){
+ const code=$('ean9').value.trim(),msg=$('scanMsg'),box=$('product9')
+ box.innerHTML=''
+ if(!validCode9(code)){msg.textContent='Sprawdź długość i cyfry kodu.';return}
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000)
+ let product={}
+ msg.textContent='Szukam produktu…'
+ try{
+  let res=await fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields=product_name_pl,product_name,nutriments,nutrition_data_per',{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'})
+  if(!res.ok&&res.status!==404)throw Error()
+  product=(await res.json()).product||{}
+  msg.textContent=product.nutriments?'Sprawdź etykietę i uzupełnij braki. Dla napojów użyj ml, jeśli tak podano wartości.':'Brak danych. Przepisz wartości z etykiety.'
+ }catch{msg.textContent='Baza niedostępna. Możesz wpisać dane ręcznie.'}
+ finally{clearTimeout(timer)}
+ if($('ean9')?.value.trim()!==code)return
+ let n=product.nutriments||{},val=k=>typeof n[k]==='number'&&n[k]>=0?n[k]:''
+ box.innerHTML=form('saveProduct9(this)','<label>Produkt<input required name="title9" maxlength="60"></label>'+row(field('kcal / 100','k',val('energy-kcal_100g')),field('Białko / 100','p',val('proteins_100g')))+'<label>Wartości na<select name=unit9><option value=g>100 g</option><option value=ml>100 ml</option></select></label>'+field('Porcja w wybranej jednostce','g',100),'Dodaj porcję')
+ box.querySelector('input').value=String(product.product_name_pl||product.product_name||'').slice(0,60)
+}
+function saveProduct9(f){
+ const name=f.elements.title9.value.trim(),g=num(f,'g'),k=num(f,'k'),p=num(f,'p')
+ if(!name||![g,k,p].every(Number.isFinite)||g<=0||g>10000||p<0||p>100||k<0||k>1000)return alert('Sprawdź nazwę, porcję i wartości na 100 g lub ml.')
+ d.meals.push([f.elements.unit9?.value==='ml'?name.slice(0,55)+' [ml]':name,g,k,p,-1]);go()
+}
+function goal9(n){
+ const now=d.sets.filter(s=>s[0]===n),last=db.log.find(l=>l.sets.some(s=>s[0]===n)),a=last?.sets.filter(s=>s[0]===n)||[],i=now.length
+ if(d.pain||last?.pain)return 'Zgłoszony ból lub niestabilność · brak sugestii obciążenia.'
+ if(i>=2)return 'Zapisano obie serie'
+ const base=a[i]||now[i-1]||a[0]
+ if(!base)return 'Seria 1 · 5–9 powt. · dobierz komfortowy ciężar'
+ const prev=now[i-1]
+ if(prev&&(prev[3]<2||prev[2]<5))return 'Mały zapas · odpocznij i oceń, czy kontynuować.'
+ if(base[3]<2||base[2]<5)return 'Bez automatycznego celu · poprzednia seria była wymagająca.'
+ let reps=Math.min(base[2],9),kg=prev?.[1]??base[1]
+ const ready=d.sleep>=7&&d.feel===0&&a.length===2&&a.every(s=>s[1]===kg&&s[3]>=2&&s[2]>=5)
+ if(ready&&i===(a[0][2]<=a[1][2]?0:1))reps=Math.min(9,reps+1)
+ if(prev)reps=Math.min(reps,prev[2])
+ return 'Seria '+(i+1)+' · '+(kg?kg+' kg':'bez ciężaru')+' × '+reps+' · RIR ≥ 2'
+}
+function health9(){
+ let match=$('health9').value.trim().match(/^(\d{4}-\d{2}-\d{2})\s*;\s*(\d{1,2})[:.](\d{2})\s*;\s*(\d{1,6})$/)
+ if(!match||match[1]!==day()||+match[3]>=60||+match[2]*60+ +match[3]>1440){
+  $('healthStatus9').textContent='Sprawdź dzisiejszą datę, godzinę snu w formacie godziny:minuty oraz liczbę kroków.';return
+ }
+ const form=document.querySelector('input[name=sleep]').form
+ form.elements.sleep.value=Math.round((+match[2]+Number(match[3])/60)*100)/100
+ form.elements.steps.value=Number(match[4])
+ $('healthStatus9').textContent='Uzupełniono pola. Sprawdź wartości i wybierz Zapisz dzień.'
+}
+
+function prior10(m){
+ const [y,n]=m.split('-').map(Number)
+ return new Date(Date.UTC(y,n-2,1)).toISOString().slice(0,7)
+}
+function month10(m,limit=31){
+ const [y,n]=m.split('-').map(Number),end=Math.min(limit,new Date(Date.UTC(y,n,0)).getUTCDate())
+ const inside=k=>k.startsWith(m+'-')&&Number(k.slice(-2))<=end
+ const days=Object.keys(db.days).filter(inside).sort().map(k=>db.days[k])
+ const logs=db.log.filter(l=>inside(l.date)).sort((a,b)=>a.date.localeCompare(b.date))
+ const sets=logs.flatMap(l=>l.sets)
+ const avg=a=>a.length?fmt(a.reduce((x,v)=>x+v,0)/a.length)+' ('+a.length+(a.length===1?' dzień)':' dni)'):'—'
+ const range=k=>{let a=days.map(x=>x[k]).filter(x=>x>0);return !a.length?'—':a.length===1?a[0]+' (1 pomiar)':a[0]+' → '+a.at(-1)+' ('+a.length+' pom.)'}
+ const meals=days.filter(x=>x.meals?.length)
+ const diet=i=>avg(meals.map(x=>x.meals.reduce((a,v)=>a+v[1]*v[i]/100,0)))
+ return {period:m+' · 1–'+end,logs,rows:[
+ ['Zapisane sesje',logs.length],['Serie',sets.length],['Powtórzenia',sets.reduce((a,v)=>a+v[2],0)],
+ ['Śr. kcal',diet(2)],['Śr. białko (g)',diet(3)],['Śr. kroki',avg(days.map(x=>x.steps).filter(Number.isFinite))],
+ ['Masa (kg)',range('weight')],['Pas (cm)',range('waist')]],
+ sleep:avg(days.map(x=>x.sleep).filter(x=>x>0))}
+}
+function periods10(m){
+ const current=m===day().slice(0,7),n=current?+day().slice(-2):31
+ return [month10(m,n),month10(prior10(m),n)]
+}
+function panel10(){
+ const now=day().slice(0,7),months=new Set([now,prior10(now),...Object.keys(db.days).map(k=>k.slice(0,7)),...db.log.map(l=>l.date.slice(0,7))])
+ return card('<small>GRIZZLY / MIESIĄC</small><h2>Bilans miesiąca</h2><label>Okres<select id="month10">'+[...months].filter(m=>/^\d{4}-(0[1-9]|1[012])$/.test(m)&&m<=now).sort().reverse().map(m=>'<option value="'+m+'">'+new Date(m+'-01T12:00:00').toLocaleDateString('pl',{month:'long',year:'numeric'})+'</option>').join('')+'</select></label><div id="body10">'+table10(now)+'</div>')
+}
+function table10(m){
+ const [a,b]=periods10(m)
+ return '<table class="month10"><thead><tr><th>Wskaźnik</th><th>'+a.period+'</th><th>'+b.period+'</th></tr></thead><tbody>'+[...a.rows,['Śr. sen (h)',a.sleep]].map(([k,v],i)=>'<tr><th>'+k+'</th><td>'+v+'</td><td>'+(b.rows[i]?.[1]??b.sleep)+'</td></tr>').join('')+'</tbody></table><p>Średnie obejmują tylko dni z wpisami. Niepełne posiłki zaniżają wynik. Kreska oznacza brak pomiarów.</p><label><input type="checkbox" id="sleep10" style="width:auto"> Uwzględnij średni sen w raporcie</label>'+btn('Przygotuj analizę w ChatGPT','draft10()','main')+'<div hidden id="preview10"><label>Sprawdź raport przed wklejeniem<textarea id="out10" rows="9"></textarea></label>'+btn('Kopiuj do rozmowy','copy10()')+'<p role="status" id="note10"></p></div>'
+}
+function draft10(){
+ const text=['Przeanalizuj dokładnie mój miesiąc w GRIZZLY na tle poprzedniego okresu. Sprawdź regularność, objętość, zmiany ciężaru i powtórzeń przy podobnym RIR w tych samych ćwiczeniach, dietę, kroki i pomiary. Oddziel obserwacje od hipotez. Uwzględnij długość okresów i braki wpisów. Nie traktuj braku wpisu jako braku aktywności. Podaj 3 konkretne priorytety na kolejny miesiąc. Format serii: ćwiczenie / kg / powtórzenia / RIR.']
+ for(const x of periods10($('month10').value)){
+  text.push(x.period,...x.rows.map(r=>r.join(': ')))
+  if($('sleep10').checked)text.push('Średni sen (h): '+x.sleep)
+  for(const l of x.logs)text.push(l.date+' '+(l.type||''),...l.sets.map(s=>s.slice(0,4).join(' / ')))
+ }
+ $('out10').value=text.join('\n');$('preview10').hidden=false
+}
+async function copy10(){
+ const el=$('out10')
+ try{await navigator.clipboard.writeText(el.value);$('note10').textContent='Wklej raport do rozmowy w projekcie Trening.'}
+ catch{el.focus();el.select();$('note10').textContent='Wybierz Kopiuj w menu zaznaczenia.'}
+}
+document.addEventListener('change',e=>{
+ if(e.target.id==='month10')$('body10').innerHTML=table10(e.target.value)
+ if(e.target.id==='sleep10'){$('preview10').hidden=true;$('out10').value=''}
+})
