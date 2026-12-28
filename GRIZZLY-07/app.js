@@ -1,7 +1,9 @@
 window.addEventListener('error',()=>{document.getElementById('warning').textContent='Problem z działaniem aplikacji. Odśwież stronę w Safari. Nie usuwaj danych.'})
 
-const $=id=>document.getElementById(id),day=()=>{let t=new Date();return [t.getFullYear(),String(t.getMonth()+1).padStart(2,'0'),String(t.getDate()).padStart(2,'0')].join('-')},key='grizzly-v1',esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const $=id=>document.getElementById(id),day=()=>{let t=new Date();return [t.getFullYear(),String(t.getMonth()+1).padStart(2,'0'),String(t.getDate()).padStart(2,'0')].join('-')},guestKey='grizzly-v1',esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 let tab=0,until=0,db={days:{},plan:[['Wiosłowanie siedząc','Uginanie nóg','Triceps z liną','Dead bug'],['Ściąganie neutralne','Prostowanie nóg','Biceps na wyciągu','Dead bug']],next:0,log:[],food:[['Twaróg chudy',99,20,0],['Majonez',680,1,0],['Cebula',40,1,0],['Ryż suchy',350,7,0],['Pierś kurczaka surowa',110,23,0],['Skyr naturalny',64,12,0],['Makaron suchy',355,12,0],['Oliwa',900,0,0]],goals:[2600,190,6000]}
+let key=guestKey,profileEpoch=0
+const initialDiary=JSON.stringify(db)
 let baseline=null,activeDay=day(),locked=false
 try{baseline=localStorage.getItem(key);db=JSON.parse(baseline)||db}catch{locked=true;$('warning').textContent='Brak dostępu do pamięci. Eksportuj wpisy.'}
 let d
@@ -14,7 +16,30 @@ function fresh(){
 function save(){try{if(!fresh())return;if(db.week&&db.weeks)db.weeks[db.week]=db.qty.slice();let raw=JSON.stringify(db);localStorage.setItem(key,raw);baseline=raw;$('warning').textContent=''}catch{$('warning').textContent='Nie zapisano na urządzeniu. Zrób eksport.'}}
 function go(n=tab){if(arguments.length===0)save();tab=n;render();scrollTo(0,0)}
 const btn=(t,fn,c='')=>'<button class="'+c+'" data-action="'+fn+'">'+t+'</button>',field=(t,k,v='',step='any')=>'<label>'+t+'<input type=number min=0 step="'+step+'" name="'+k+'" value="'+esc(v??'')+'" required></label>',form=(fn,html,t)=>'<form data-send="'+fn+'">'+html+'<button class=main>'+t+'</button></form>',row=(a,b)=>'<div class=row>'+a+b+'</div>',card=x=>'<section>'+x+'</section>',fold=(t,x)=>'<details><summary>'+t+'</summary>'+x+'</details>',txt=(t,k)=>'<input maxlength=60 required pattern=".*\\S.*" name="'+k+'" placeholder="'+t+'">',num=(f,k)=>Number(f.elements[k].value),sum=i=>Math.round(d.meals.reduce((a,m)=>a+m[i]*m[1]/100,0)),fmt=x=>Math.round(x*10)/10
+function switchProfile(next){
+ const id=next?.user?.id
+ if(next&&(!next.access_token||typeof id!=='string'||!id))throw Error('Nie rozpoznano konta.')
+ const target=next?'grizzly-profile-v1:'+cfg.ref+':'+id:guestKey
+ const raw=localStorage.getItem(target)
+ const data=JSON.parse(raw??initialDiary)
+ if(!data?.days||!Array.isArray(data.log)||!Array.isArray(data.food)||!Array.isArray(data.plan))throw Error('Nie można otworzyć dziennika.')
+ const previous=[db,key,baseline,session]
+ try{
+  db=data;key=target;baseline=raw;session=next
+  prepare()
+  profileEpoch++;auto7=false;until=0;activeDay=day()
+  $('rest').hidden=true;$('warning').textContent=''
+  $('app').innerHTML=''
+  render()
+ }catch(err){
+  ;[db,key,baseline,session]=previous
+  d=db.days[day()]
+  throw err
+ }
+}
 function render(){
+ $('profile11').textContent=session?'Konto · '+(session.user.email||session.user.id):'Dziennik urządzenia · wspólny'
+
 d=db.days[day()]||(db.days[day()]={meals:[],sets:[]})
 $('date').textContent=new Date().toLocaleDateString('pl',{weekday:'short',day:'numeric',month:'short'})
 $('nav').innerHTML=['Dziś','Trening','Dieta','Postępy'].map((t,i)=>btn('<svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round><path d="'+['M3 11L12 3 21 11V21H15V14H9V21H3Z','M2 12H22M5 6V18M8 4V20M16 4V20M19 6V18','M4 3V9Q7 14 10 9V3M7 3V21M19 21V3Q13 7 15 13H19','M4 20V14H7V20ZM11 20V9H14V20ZM18 20V3H21V20Z'][i]+'"/></svg>'+t,'go('+i+')',tab===i?'lit':'')).join('')
@@ -60,10 +85,10 @@ async function undo(i){
 }
 function addfood(f){db.food.push([f.title1.value,...['k','p','g'].map(k=>num(f,k))]);go()}
 async function stock(i){let v=await ask('Nowy łączny zapas w gramach',db.food[i][3]);if(v===null)return;let n=Number(v.replace(',','.'));if(Number.isFinite(n)&&n>=0)db.food[i][3]=n;save();render()}
-function stats(){return '<h1>Postępy</h1>'+panel10()+coach7()+card(fold('Ustawienia i diagnostyka', '<p>GRIZZLY 0.10 · '+(navigator.onLine?'Online':'Bez sieci')+'<br>Wpisy lokalne · '+Object.keys(db.days).length+' dni<br>Przerwa · '+(db.pause||90)+' s</p>'+btn('Sprawdź aktualizacje','updateApp()')+'<p>Cele zmienisz w zakładce Dziś, a czas przerwy w Treningu.</p>'))+trends()+card(form('measure(this)',row(field('Waga · kg','weight',d.weight),field('Pas · cm','waist',d.waist)),'Zapisz pomiar'))+card('<h2>Historia dni</h2>'+Object.entries(db.days).reverse().map(([k,a])=>'<p>'+esc(k)+' · '+(a.weight?a.weight+' kg / '+a.waist+' cm · ':'')+(a.sleep!=null?a.sleep+' h snu · '+a.steps+' kroków · ':'')+a.meals.length+' wpisów diety</p>').join(''))+card('<h2>Sesje · '+db.log.length+'</h2>'+db.log.map(l=>fold(esc(l.date)+' · '+esc(l.type),l.sets.map(s=>'<p>'+esc(s[0])+' · '+s[1]+' kg × '+s[2]+' · RIR '+s[3]+'</p>').join(''))).join(''))+card('<h2>Kopia lokalna</h2><p>Usunięcie danych przeglądarki może skasować dziennik. Zapisuj kopię w prywatnym miejscu. Plik jest niezaszyfrowany.</p>'+btn('Eksportuj JSON','backup()')+'<label>Przywróć własną kopię<input type=file accept=".json" ></label>')}
+function stats(){return '<h1>Postępy</h1>'+panel10()+coach7()+card(fold('Ustawienia i diagnostyka', '<p>GRIZZLY 0.11 · '+(navigator.onLine?'Online':'Bez sieci')+'<br>Wpisy lokalne · '+Object.keys(db.days).length+' dni<br>Przerwa · '+(db.pause||90)+' s</p>'+btn('Sprawdź aktualizacje','updateApp()')+'<p>Cele zmienisz w zakładce Dziś, a czas przerwy w Treningu.</p>'))+trends()+card(form('measure(this)',row(field('Waga · kg','weight',d.weight),field('Pas · cm','waist',d.waist)),'Zapisz pomiar'))+card('<h2>Historia dni</h2>'+Object.entries(db.days).reverse().map(([k,a])=>'<p>'+esc(k)+' · '+(a.weight?a.weight+' kg / '+a.waist+' cm · ':'')+(a.sleep!=null?a.sleep+' h snu · '+a.steps+' kroków · ':'')+a.meals.length+' wpisów diety</p>').join(''))+card('<h2>Sesje · '+db.log.length+'</h2>'+db.log.map(l=>fold(esc(l.date)+' · '+esc(l.type),l.sets.map(s=>'<p>'+esc(s[0])+' · '+s[1]+' kg × '+s[2]+' · RIR '+s[3]+'</p>').join(''))).join(''))+card('<h2>Kopia lokalna</h2><p>Usunięcie danych przeglądarki może skasować dziennik. Zapisuj kopię w prywatnym miejscu. Plik jest niezaszyfrowany.</p>'+btn('Eksportuj JSON','backup()')+'<label>Przywróć własną kopię<input type=file accept=".json" ></label>')}
 function measure(f){d.weight=num(f,'weight');d.waist=num(f,'waist');go()}
 function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='GRIZZLY-'+day()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
-async function restore(f,before=baseline){try{let raw=await f.files[0].text(),obj=JSON.parse(raw);let numOk=n=>Number.isFinite(n)&&n>=0,nums=a=>a.every(numOk),sets=a=>a.every(s=>typeof s[0]==='string'&&s.length===4&&nums(s.slice(1)));if(!obj||!Array.isArray(obj.log)||!Array.isArray(obj.food)||!Array.isArray(obj.plan)||!Array.isArray(obj.goals)||!obj.goals.every(x=>Number.isFinite(x)&&x>0)||!obj.days||Array.isArray(obj.days)||typeof obj.days!=='object'||!Object.keys(obj.days).every(x=>/^\d{4}-\d{2}-\d{2}$/.test(x))||(obj.pause!=null&&![60,90,120].includes(obj.pause))||![0,1].includes(obj.next)||obj.plan.length!==2||!obj.plan.every(p=>p.every(n=>typeof n==='string'))||obj.food.length<8||!obj.food.every(a=>a.length===4&&typeof a[0]==='string'&&nums(a.slice(1)))||obj.goals.length!==3||!nums(obj.goals)||!obj.log.every(l=>sets(l.sets))||!Object.values(obj.days).every(a=>sets(a.sets)&&a.meals.every(m=>(m.length===5||(m.length===9&&typeof m[5]==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(m[6])&&Number.isInteger(m[7])&&recipes[m[7]]&&typeof m[8]==="boolean"))&&nums(m.slice(1,4))&&Number.isInteger(m[4])&&m[4]>=-1&&m[4]<obj.food.length)&&['sleep','weight','waist','steps','feel'].every(k=>a[k]==null||numOk(a[k]))))throw Error();if(!await ask('Zastąpić lokalny dziennik kopią? Najpierw wyeksportuj ważne wpisy.'))return;if(!fresh()||before!==baseline)return;localStorage.setItem(key+'-previous',baseline||JSON.stringify(db));localStorage.setItem(key,raw);baseline=raw;db=obj;prepare();until=0;go(0);return true}catch{alert('Nie udało się odczytać kopii.')}}
+async function restore(f,before=baseline){const epoch=profileEpoch;try{let raw=await f.files[0].text();if(epoch!==profileEpoch)return;let obj=JSON.parse(raw);let numOk=n=>Number.isFinite(n)&&n>=0,nums=a=>a.every(numOk),sets=a=>a.every(s=>typeof s[0]==='string'&&s.length===4&&nums(s.slice(1)));if(!obj||!Array.isArray(obj.log)||!Array.isArray(obj.food)||!Array.isArray(obj.plan)||!Array.isArray(obj.goals)||!obj.goals.every(x=>Number.isFinite(x)&&x>0)||!obj.days||Array.isArray(obj.days)||typeof obj.days!=='object'||!Object.keys(obj.days).every(x=>/^\d{4}-\d{2}-\d{2}$/.test(x))||(obj.pause!=null&&![60,90,120].includes(obj.pause))||![0,1].includes(obj.next)||obj.plan.length!==2||!obj.plan.every(p=>p.every(n=>typeof n==='string'))||obj.food.length<8||!obj.food.every(a=>a.length===4&&typeof a[0]==='string'&&nums(a.slice(1)))||obj.goals.length!==3||!nums(obj.goals)||!obj.log.every(l=>sets(l.sets))||!Object.values(obj.days).every(a=>sets(a.sets)&&a.meals.every(m=>(m.length===5||(m.length===9&&typeof m[5]==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(m[6])&&Number.isInteger(m[7])&&recipes[m[7]]&&typeof m[8]==="boolean"))&&nums(m.slice(1,4))&&Number.isInteger(m[4])&&m[4]>=-1&&m[4]<obj.food.length)&&['sleep','weight','waist','steps','feel'].every(k=>a[k]==null||numOk(a[k]))))throw Error();if(!await ask('Zastąpić lokalny dziennik kopią? Najpierw wyeksportuj ważne wpisy.'))return;if(epoch!==profileEpoch||!fresh()||before!==baseline)return;localStorage.setItem(key+'-previous',baseline||JSON.stringify(db));localStorage.setItem(key,raw);baseline=raw;db=obj;prepare();until=0;go(0);return true}catch{alert('Nie udało się odczytać kopii.')}}
 const recipes=[
 ['Twarożek z cebulą',[[0,200],[1,15],[2,35]],'Posiekaj cebulę, rozgnieć twaróg i wymieszaj z majonezem. Dopraw pieprzem.'],
 ['Penne z kurczakiem',[[6,90],[4,180],[7,8],[8,150],[9,40]],'Ugotuj makaron. Na oliwie podsmaż kurczaka do pełnego ścięcia. Dodaj passatę i oregano. Wymieszaj z penne i mozzarellą.'],
@@ -144,13 +169,13 @@ function report7(){
 }
 function coach7(){
  let r=report7(),l=db.log[0]
- return card('<small>GRIZZLY 0.10 · OSTATNIE 7 DNI</small><h2>'+r.sessions+' sesji · '+r.sets+' serii · '+r.reps+' powt.</h2><p>Średni sen · '+(r.sleep===null?'brak wpisów':r.sleep+' h')+'</p>'+
+ return card('<small>GRIZZLY 0.11 · OSTATNIE 7 DNI</small><h2>'+r.sessions+' sesji · '+r.sets+' serii · '+r.reps+' powt.</h2><p>Średni sen · '+(r.sleep===null?'brak wpisów':r.sleep+' h')+'</p>'+
  (l?fold('Ostatnia sesja · '+esc(l.date),[...new Set(l.sets.map(s=>s[0]))].map(n=>'<p><b>'+esc(n)+'</b><br>'+hint(n)+'</p>').join('')):'<p>Po zakończeniu treningu zobaczysz tu podsumowanie.</p>')+
  "<hr><h2>Zapytaj w ChatGPT</h2><p>Bez opłat API. Raport zawiera wyniki do 3 treningów, bez informacji o bólu i śnie. Wklej go w swoim czacie.</p><label>Twoje pytanie<textarea id=\"ask8\" maxlength=\"800\" rows=\"2\" style=\"width:100%;font:inherit\" placeholder=\"Co poprawić na następnym treningu?\"></textarea></label>"+btn('Przygotuj raport','draft8()','main')+'<div id="preview8" hidden><label>Raport do edycji<textarea id="out8" rows="8" style="width:100%;font:inherit"></textarea></label>'+btn('Kopiuj raport','copy8()','main')+'<p id="note8" role="status"></p></div><hr><h2>Trener AI · płatne API</h2><p>Wysyłasz pytanie, wyniki do 3 sesji, średni sen, energię i informację o bólu do OpenAI przez Supabase. Odpowiedź nie zmienia planu.</p>'+
  (session?'<label><input id="auto7" type="checkbox" style="width:auto" '+(auto7?'checked':'')+'> Analizuj automatycznie po zakończeniu treningu do wylogowania (płatne API)</label><textarea id="question7" maxlength="400" placeholder="Co zmieniło się od poprzedniej sesji?" style="width:100%;font:inherit;padding:12px;border-radius:12px"></textarea>'+btn('Analizuj przez płatne API','analyze7()','main'):'<small>Wymaga połączenia z kontem i aktywnego API.</small>')+
  '<p id="reply7" style="white-space:pre-wrap" aria-live="polite"></p>')+
  card('<h2>'+ (session?'Konto połączone':'Dziennik lokalny')+'</h2><p id="status7" role="status">'+esc(notice)+'</p>'+
- (session?'<p>Pobierz przed edycją na drugim urządzeniu. Wyślij po zmianach. Każda kopia obejmuje cały dziennik.</p>'+row(btn('↓ Pobierz','pull7()'),btn('↑ Wyślij','push7()'))+btn('Wyloguj','logout7()'):'<p>Opcjonalna synchronizacja ręczna. Dane pozostają na urządzeniu po wylogowaniu.</p>'+fold('Zaloguj do GRIZZLY','<label>E-mail<input id="email7" type="email" autocomplete="username"></label><label>Hasło konta GRIZZLY<input id="pass7" type="password" autocomplete="current-password"></label>'+btn('Zaloguj','login7()','main'))))
+ (session?'<p>Kopia lokalna konta pozostaje w przeglądarce bez szyfrowania. Pobierz przed edycją na drugim urządzeniu. Wyślij po zmianach. Każda kopia obejmuje cały dziennik.</p>'+row(btn('↓ Pobierz','pull7()'),btn('↑ Wyślij','push7()'))+btn('Wyloguj','logout7()'):'<p>Każdy, kto korzysta z tej przeglądarki, widzi wpisy urządzenia. Zaloguj się przed dodaniem prywatnych wpisów. Starsze dane pozostają tutaj. Aby je przenieść, wyeksportuj JSON i przywróć go po zalogowaniu na własne konto.</p>'+fold('Zaloguj do GRIZZLY','<label>E-mail<input id="email7" type="email" autocomplete="username"></label><label>Hasło konta GRIZZLY<input id="pass7" type="password" autocomplete="current-password"></label>'+btn('Zaloguj','login7()','main'))))
 }
 async function task7(fn){
  if(busy)return
@@ -170,12 +195,17 @@ function login7(){return task7(async()=>{
  if(!/^[a-z0-9]{20}$/.test(ref)||!/^sb_publishable_[A-Za-z0-9_-]+$/.test(pub))throw Error('Podaj ID projektu i klucz publiczny.')
  cfg={ref,pub}
  let password=$('pass7').value;$('pass7').value=''
- session=await api7('auth/v1/token?grant_type=password',{email:$('email7').value.trim(),password})
- localStorage.setItem(cfgKey,JSON.stringify(cfg));render();return 'Zalogowano. Sesja działa do odświeżenia lub wygaśnięcia tokenu.'
+ if(session)return
+ const signedIn=await api7('auth/v1/token?grant_type=password',{email:$('email7').value.trim(),password})
+ localStorage.setItem(cfgKey,JSON.stringify(cfg));switchProfile(signedIn);return 'Otwarto osobny dziennik konta. Po odświeżeniu zaloguj się ponownie.'
 })}
 document.addEventListener('change',e=>{if(e.target.id==='auto7')auto7=e.target.checked})
-function logout7(){if(!busy){auto7=false;session=null;notice='Wylogowano lokalnie.';render()}}
-function versionKey(){return 'grizzly-rev-'+cfg.ref+session.user.id}
+function logout7(){
+ if(busy)return
+ notice='Wylogowano. Otwarto wspólny dziennik urządzenia.'
+ try{switchProfile(null)}catch{session=null;auto7=false;$('app').innerHTML='';location.reload()}
+}
+function versionKey(){return 'grizzly-profile-rev-v1:'+cfg.ref+session.user.id}
 async function push7(){return task7(async()=>{
  if(!await ask('Wysłać pełny dziennik do swojego projektu Supabase?')||!fresh())return
  let v=Number(localStorage.getItem(versionKey())),payload=JSON.parse(JSON.stringify(db))

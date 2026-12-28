@@ -1,4 +1,4 @@
-# GRIZZLY
+# GRIZZLY 0.11 · prywatna beta
 
 Mobilny dziennik treningów i posiłków z opcjonalną analizą AI. Działa lokalnie, a zalogowany użytkownik może ręcznie zapisać lub pobrać pełną kopię w Supabase.
 
@@ -18,6 +18,20 @@ Node.js 24 · `npm test` · bez instalacji zależności. Testy obejmują dzienni
 - grizzly-coach.ts wdrażaj jako oddzielną funkcję Supabase. Sprawdza token i ID użytkownika. GRIZZLY_USER_ID i OPENAI_API_KEY przechowuj tylko w sekretach Supabase.
 - Analiza wysyła pytanie i skrót danych do OpenAI przez Supabase. Może generować koszty.
 
-## Do weryfikacji
+## Dzienniki i prywatność
 
-Odpowiedź trenera po ponownym logowaniu, konflikt dwóch urządzeń oraz aktualizacja instalacji offline w Safari na iPhonie.
+Przed aktualizacją wyeksportuj kopię JSON. Dziennik urządzenia zawiera dotychczasowe wpisy i jest widoczny bez logowania. Po zalogowaniu aplikacja otwiera oddzielny dziennik dla danego konta i projektu Supabase. Po odświeżeniu wraca do dziennika urządzenia. Sprawdzaj nazwę profilu u góry ekranu.
+
+- Jeśli masz kopię w chmurze, zaloguj się i wybierz **Pobierz** przed edycją. Przy pierwszym logowaniu pusty dziennik konta nie oznacza utraty starej kopii.
+- Jeśli masz dane tylko na urządzeniu, po zalogowaniu przywróć wcześniej wyeksportowany plik. Import zastępuje cały aktywny dziennik. Najpierw zabezpiecz jego zawartość.
+- Wpisy lokalne pozostają w przeglądarce bez szyfrowania. Do testów używaj osobnych profili przeglądarki lub własnych urządzeń. Nie udostępniaj hasła ani kopii dziennika.
+- Trener API jest przeznaczony dla właściciela. Raporty tygodniowe i miesięczne powstają lokalnie. Sprawdź treść przed wklejeniem do czatu.
+- Skaner przetwarza zdjęcie lokalnie. Wyszukanie numeru korzysta z [Open Food Facts](https://world.openfoodfacts.org/) (ODbL). Porównaj wynik z etykietą.
+
+## Testy przed zaproszeniem kolejnych osób
+
+- [ ] Sprawdź dwa konta testowe w Supabase i brak dostępu do cudzych kopii, używając wyłącznie fikcyjnych danych.
+- [ ] Potwierdź odmowę dostępu do płatnej analizy dla drugiego konta.
+- [ ] Na iPhonie sprawdź start offline, aktualizację i powrót do właściwego konta.
+- [ ] Porównaj trzy skany z etykietami produktów i sprawdź obsługę kodu bez wyników.
+- [ ] Przygotuj osobne cele i plan startowy dla nowych użytkowników.
