@@ -141,7 +141,7 @@ return row('<b>'+name+' · '+a[a.length-1]+' '+u+'</b>','<small>'+(a.length>1?'Z
 const commands={draft10,copy10,health9,lookup9,draft8,copy8,login7,logout7,push7,pull7,analyze7,updateApp,weekAt,showList,pauseFor,go,change,finish,undo,stock,backup,buy,qty,portion,removeSet:i=>{d.sets.splice(i,1);save();render()}}
 document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if(!b||!fresh())return;let [,k,args]=b.dataset.action.match(/^(\w+)\(([-\d,]*)\)$/);commands[k](...(args?args.split(',').map(Number):[]))})
 document.addEventListener('submit',e=>{e.preventDefault();if(!fresh())return;let f=e.target;let [,k,i]=f.dataset.send.match(/^(\w+)\(this,?(\d*)\)$/);({saveProduct9,measure,targets,checkin,setEntry,eat,addfood})[k](f,+i)})
-document.addEventListener('change',e=>{if(e.target.id==='photo9')photo9(e.target);else if(e.target.type==='file')restore(e.target)})
+document.addEventListener('change',e=>{if(['photo9','gallery9'].includes(e.target.id))photo9(e.target);else if(e.target.type==='file')restore(e.target)})
 $('rest').onclick=()=>until=0
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()})
 function pauseFor(v){db.pause=v;save();render()}
@@ -283,10 +283,10 @@ function line9(bits){
 async function photo9(input){
  const f=input.files[0], msg=$('scanMsg'),code=$('ean9')
  if(!f)return
- input.value='';msg.textContent='Odczytuję zdjęcie…'
+ const scan=++scanSerial;code.value='';$('product9').innerHTML='';input.value='';msg.textContent='Odczytuję zdjęcie…'
  const im=new Image(),url=URL.createObjectURL(f)
  try{
-  im.src=url;await im.decode()
+  im.src=url;await im.decode();if(scan!==scanSerial)return
   const canvas=document.createElement('canvas'),scale=Math.min(1,1800/Math.max(im.width,im.height))
   const w=canvas.width=Math.round(im.width*scale),h=canvas.height=Math.round(im.height*scale),ctx=canvas.getContext('2d',{willReadFrequently:true})
   ctx.drawImage(im,0,0,w,h)
@@ -304,29 +304,55 @@ async function photo9(input){
    }
   }
   throw Error()
- }catch{msg.textContent='Nie odczytano kodu. Zrób zdjęcie z bliska, na wprost, lub wpisz cyfry.'}
+ }catch{if(scan!==scanSerial)return;msg.textContent='Nie odczytano kodu. Zrób zdjęcie z bliska, na wprost, lub wpisz cyfry.'}
  finally{URL.revokeObjectURL(url)}
 }
 function scanner9(){
- return card('<small>01 / PRODUKT</small><h2>Skanuj kod kreskowy</h2><p>Zrób zdjęcie całego kodu EAN na wprost. Zdjęcie zostaje na urządzeniu.</p><label class="camera9">Zrób zdjęcie kodu<input type="file" id="photo9" accept="image/*" capture="environment"></label><label>Kod z opakowania<input id="ean9" inputmode="numeric" maxlength="13" placeholder="8, 12 lub 13 cyfr"></label>'+btn('Szukaj w Open Food Facts','lookup9()','main')+'<p id="scanMsg" role="status">Do bazy trafi tylko numer produktu.</p><small>Dane · <a href="https://world.openfoodfacts.org/" target="_blank" rel="noreferrer">Open Food Facts</a> · ODbL</small><div id="product9"></div>')
+ return card('<small>01 / PRODUKT</small><h2>Skanuj kod kreskowy</h2><p>Zrób zdjęcie całego kodu EAN na wprost. Zdjęcie zostaje na urządzeniu.</p><label class="camera9">Zrób zdjęcie kodu<input type="file" id="photo9" accept="image/*" capture="environment"></label><label class="camera9">Wybierz z galerii<input type="file" id="gallery9" accept="image/*"></label><label>Kod z opakowania<input id="ean9" inputmode="numeric" maxlength="13" placeholder="8, 12 lub 13 cyfr"></label>'+btn('Szukaj w Open Food Facts','lookup9()','main')+'<p id="scanMsg" role="status">Do bazy trafi tylko numer produktu.</p><small>Dane · <a href="https://world.openfoodfacts.org/" target="_blank" rel="noreferrer">Open Food Facts</a> · ODbL</small><div id="product9"></div>')
+}
+let scanSerial=0
+document.addEventListener('input',e=>{
+ if(e.target.id!=='ean9')return
+ scanSerial++
+ $('product9').innerHTML=''
+ $('scanMsg').textContent='Sprawdź numer i wyszukaj produkt.'
+})
+const labelData={
+ '5900242004789':['Majonez Kielecki',631,1.9,'g','Frisco, sprawdź etykietę'],
+ '5901939000770':['Piątnica Mleko wiejskie 2%',50,3.2,'ml','etykieta'],
+ '5901753000628':['Sierpc Ser Królewski',352,26,'g','etykieta'],
+ '5900084279260':['Kamis Musztarda Dijon',220,10,'g','etykieta']
 }
 async function lookup9(){
+ const scan=++scanSerial
  const code=$('ean9').value.trim(),msg=$('scanMsg'),box=$('product9')
  box.innerHTML=''
  if(!validCode9(code)){msg.textContent='Sprawdź długość i cyfry kodu.';return}
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000)
- let product={}
+ let product={},status=''
  msg.textContent='Szukam produktu…'
  try{
   let res=await fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields=product_name_pl,product_name,nutriments,nutrition_data_per',{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'})
   if(!res.ok&&res.status!==404)throw Error()
   product=(await res.json()).product||{}
-  msg.textContent=product.nutriments?'Sprawdź etykietę i uzupełnij braki. Dla napojów użyj ml, jeśli tak podano wartości.':'Brak danych. Przepisz wartości z etykiety.'
- }catch{msg.textContent='Baza niedostępna. Możesz wpisać dane ręcznie.'}
+  status=product.nutriments?'Sprawdź etykietę i uzupełnij braki. Dla napojów użyj ml, jeśli tak podano wartości.':'Brak danych. Przepisz wartości z etykiety.'
+ }catch{status='Baza niedostępna. Możesz wpisać dane ręcznie.'}
  finally{clearTimeout(timer)}
- if($('ean9')?.value.trim()!==code)return
+ if(scan!==scanSerial||$('ean9')?.value.trim()!==code||box!==$('product9'))return
+ msg.textContent=status
+ const local=labelData[code]
+ if(local){
+  const [name,kcal,protein,unit,source]=local,n=product.nutriments
+  const full=Number.isFinite(n?.['energy-kcal_100g'])&&Number.isFinite(n?.proteins_100g)
+  const diff=full&&(n['energy-kcal_100g']!==kcal||n.proteins_100g!==protein)
+  if(!full||diff){
+   product={product_name:name,nutriments:{'energy-kcal_100g':kcal,proteins_100g:protein}}
+   msg.textContent=(diff?'Wartości w bazie różnią się. ':status+' ')+'Dane lokalne ('+source+'). Porównaj z opakowaniem.'
+  }else if(!product.product_name&&!product.product_name_pl)product.product_name=name
+ }
  let n=product.nutriments||{},val=k=>typeof n[k]==='number'&&n[k]>=0?n[k]:''
  box.innerHTML=form('saveProduct9(this)','<label>Produkt<input required name="title9" maxlength="60"></label>'+row(field('kcal / 100','k',val('energy-kcal_100g')),field('Białko / 100','p',val('proteins_100g')))+'<label>Wartości na<select name=unit9><option value=g>100 g</option><option value=ml>100 ml</option></select></label>'+field('Porcja w wybranej jednostce','g',100),'Dodaj porcję')
+ box.querySelector('select').value=local?.[3]||'g'
  box.querySelector('input').value=String(product.product_name_pl||product.product_name||'').slice(0,60)
 }
 function saveProduct9(f){
