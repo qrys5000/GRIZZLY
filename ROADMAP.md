@@ -13,10 +13,10 @@ I want to open the app on Saturday, plan groceries, cook on Sunday and get throu
 
 ## 0.19 · Make the gym flow faster
 
-- Add warm-up and working set labels. Keep older entries marked as unspecified until I classify them.
-- Save the reason for a change only when I choose to. Distinguish a busy machine, a time limit and an exercise I dislike.
-- Compare estimated and actual session duration. Show how many sessions the estimate uses.
-- Show a compact review of sleep, energy, reported discomfort and time since the last session. Leave missing observations blank.
+- I can log warm-ups separately. Older entries stay unclassified and still count toward the same totals.
+- I can record why I switched exercises without changing my favorites.
+- The timer compares elapsed time with the estimate I had when I logged the first working set.
+- The pre-workout review shows my current check-in, time since the last session and how many nights I actually logged.
 
 **Check** · With one hand, move a busy exercise to the end and log the next set without scrolling through the full plan. A temporary swap must leave the saved routine and the original exercise history intact.
 
