@@ -2,7 +2,7 @@
 const {chromium,webkit}=require('playwright')
 const assert=require('node:assert/strict')
 const http=require('node:http'), fs=require('node:fs')
-const mime={'index.html':'text/html;charset=utf-8','app.js':'text/javascript','sw.js':'text/javascript','manifest.webmanifest':'application/manifest+json','wood.png':'image/png','icon.png':'image/png'}
+const mime={'aktualizacja.html':'text/html;charset=utf-8','index.html':'text/html;charset=utf-8','app.js':'text/javascript','sw.js':'text/javascript','manifest.webmanifest':'application/manifest+json','wood.png':'image/png','icon.png':'image/png'}
 let unreachable=false
 const server=http.createServer((req,res)=>{
  if(unreachable)return req.socket.destroy()
@@ -69,6 +69,26 @@ async function exercise(engine,base){
   await click('Dieta');await page.getByRole('button',{name:'Cofnij',exact:true}).first().click()
   await click('Dziś')
   assert.deepEqual(await page.locator('.dial b').allTextContents(),['0','0','6200'])
+  await page.locator('summary').filter({hasText:'Mój plan i cele'}).click()
+  await fill('[name=energy]','2222')
+  await fill('[name=planB]','Test B1\nTest B2')
+  await click('Zapisz plan i cele')
+  await see('Zapisano plan i cele')
+  await page.reload()
+  assert.equal(await page.locator('[name=energy]').inputValue(),'2222')
+  await click('Trening')
+  await see('Test B2')
+  await click('Postępy')
+  await see('Sesje · 1')
+  unreachable=false
+  if(engine===chromium)await c.setOffline(false)
+  await page.goto(base+'aktualizacja.html')
+  await click('Pobierz aktualizację')
+  await see('Wersja 0.13 gotowa')
+  await page.getByRole('link',{name:'Wróć do GRIZZLY'}).click()
+  await see('Trening B')
+  assert.equal(await page.locator('[name=energy]').inputValue(),'2222')
+  console.log('Plan edits, session history and update page PASS')
   assert.deepEqual(errors,[])
   console.log('Offline lookup, portions, offline reload and undo PASS')
  }finally{unreachable=false;await browser.close()}
