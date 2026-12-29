@@ -1,23 +1,32 @@
 # GRIZZLY
 
-Mobilny dziennik treningów i posiłków z opcjonalną analizą AI. Działa lokalnie, a zalogowany użytkownik może ręcznie zapisać lub pobrać pełną kopię w Supabase.
+I started GRIZZLY because I wanted to check my last set, log the next one and get back to training without opening a spreadsheet. It grew into a mobile workout and food journal that works offline. The interface is in Polish.
 
-## Uruchomienie
+## Which version should I use?
 
-Z katalogu projektu uruchom `python -m http.server 8080 --bind 127.0.0.1 --directory GRIZZLY-07`, a następnie otwórz http://127.0.0.1:8080. Lokalne środowisko nie znajduje się na liście źródeł trenera.
+| Version | What's in it |
+| --- | --- |
+| [0.7.1 on main](https://github.com/qrys5000/GRIZZLY/tree/main) | Workout and meal logging, manual Supabase backups and an optional AI coach |
+| [0.16 beta](https://github.com/qrys5000/GRIZZLY/pull/1) | Separate journals, weekly meal plans, a shopping list based on pantry stock, workout history and calendar exports |
 
-## Testy
+The [beta guide](https://github.com/qrys5000/GRIZZLY/blob/feature/private-beta-profiles/BETA.md) covers the weekly routine, backup recovery and browser tests. The [roadmap](ROADMAP.md) lists what I want to try next.
 
-Node.js 24 · `npm test` · bez instalacji zależności. Testy obejmują dziennik, konflikty synchronizacji, uprawnienia, CORS i pamięć offline. Usługi zewnętrzne są symulowane.
+## Run locally
 
-## Wdrożenie
+From the repository root, start a local server with Python 3.
 
-- Netlify publikuje wyłącznie GRIZZLY-07. Używaj jednego adresu. Osobne adresy mają osobne dzienniki. Przed zmianą adresu wykonaj eksport JSON.
-- Przy zmianie aplikacji zwiększ wersję cache w GRIZZLY-07/sw.js i zsynchronizuj sw07.js używany w teście.
-- setup07.sql zawiera schemat projektu. Publiczna konfiguracja w app.js wskazuje na istniejący projekt.
-- grizzly-coach.ts wdrażaj jako oddzielną funkcję Supabase. Sprawdza token i ID użytkownika. GRIZZLY_USER_ID i OPENAI_API_KEY przechowuj tylko w sekretach Supabase.
-- Analiza wysyła pytanie i skrót danych do OpenAI przez Supabase. Może generować koszty.
+```sh
+python -m http.server 8080 --bind 127.0.0.1 --directory GRIZZLY-07
+```
 
-## Do weryfikacji
+Open [localhost](http://127.0.0.1:8080). The hosted coach only accepts requests from approved sites, so I use the local journal for development.
 
-Odpowiedź trenera po ponownym logowaniu, konflikt dwóch urządzeń oraz aktualizacja instalacji offline w Safari na iPhonie.
+Run `npm test` with Node.js 24. The tests use mock services and don't need API keys or a Supabase account.
+
+## Backups and deployment
+
+The journal lives in the browser. Each site address has its own storage. Export a JSON backup before changing addresses or clearing site data. Keep the file private. Cloud backups are manual and replace the whole journal.
+
+I publish only `GRIZZLY-07` to Netlify. When changing the offline cache, update `GRIZZLY-07/sw.js` and its test copy `sw07.js` together.
+
+The Supabase schema is in `setup07.sql`. The client configuration in `app.js` points to the existing project. Deploy `grizzly-coach.ts` separately and keep `GRIZZLY_USER_ID` and `OPENAI_API_KEY` in Supabase secrets. Asking the coach sends the question and a journal summary to OpenAI through Supabase and can incur charges.
