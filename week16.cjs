@@ -1,6 +1,24 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
-eval(fs.readFileSync('test07.cjs','utf8').split(';(async')[0]+';global.make16=start')
+eval(fs.readFileSync('test07.cjs','utf8').split(';(async')[0]+';global.make16=start;global.reset16=()=>{store={}}')
 ;(async()=>{
+{
+ const t=global.make16()
+ t('db.days={};db.log=[];render();cardio16({elements:{minutes:{value:42}}});measure({elements:{weight:{value:80},waist:{value:""}}})')
+ assert(t('d.weight===80&&d.waist===null&&activity16().includes("42 min")'))
+ t('d.meals=[["A",100,200,30,0],["A",100,200,30,0]];repeat16(0)')
+ assert(t('d.meals.length===3&&recent16().length===1&&d.meals[2][4]===-1'))
+ t('go(1);focusGo16(-2);setEntry({elements:{kg:{value:50},reps:{value:8},rir:{value:3}}},0)')
+ assert(t('until>Date.now()&&focus16===0&&d.restEnd===until'))
+ t('focusNext16()')
+ assert(t('focus16===1'))
+ const restart=global.make16()
+ assert(restart('until===d.restEnd&&until>Date.now()'))
+ restart('$("rest").onclick()')
+ assert.equal(global.make16()('until'),0)
+ console.log('Cardio, independent measurements, repeats and persistent timer PASS')
+}
+
+ global.reset16()
  const r=global.make16()
  r('db.qty=[2,1,0,3];db.weeks[monday(1)]=[0,2,1,0];prepare();save()')
  assert.equal(r('db.qty.length'),14)
