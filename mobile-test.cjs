@@ -21,7 +21,7 @@ async function exercise(engine,base){
   const role=(name)=>page.getByRole('button',{name,exact:true})
   const click=async name=>role(name).click()
   const fill=async(sel,v)=>page.locator(sel).first().fill(v)
-  const see=async text=>page.getByText(text,{exact:false}).first().waitFor({state:'visible'})
+  const see=async text=>page.getByText(text,{exact:false}).filter({visible:true}).first().waitFor({state:'visible'})
   await page.goto(base)
   await see('Gotowe offline')
   for(const width of [320,393,430]){
