@@ -1,4 +1,4 @@
-const cacheName='grizzly-017-v1'
+const cacheName='grizzly-018-v1'
 const files=['./','./index.html','./app.js','./manifest.webmanifest','./icon.png','./wood.png']
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
@@ -6,7 +6,7 @@ self.addEventListener('install',event=>{
   const entries=await Promise.all(files.map(async path=>{
    const response=await fetch(path==='./index.html'?'./':path,{cache:'no-store',redirect:'error'})
    if(!response.ok)throw Error('Offline asset '+path)
-   if(path==='./app.js'&&!(await response.clone().text()).includes('function week16('))throw Error('Old app')
+   if(path==='./app.js'&&!(await response.clone().text()).includes('function volume18('))throw Error('Old app')
    if(path.endsWith('/')||path.endsWith('.html')){
     if(!(await response.clone().text()).includes('app.js'))throw Error('Invalid shell')
    }
