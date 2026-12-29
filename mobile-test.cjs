@@ -31,13 +31,20 @@ async function exercise(engine,base){
     food:Array.from({length:8},(_,i)=>['Food '+i,1,1,0])
    })))
    legacy=false
-   await old.evaluate(async()=>{const r=await navigator.serviceWorker.ready;await r.update()})
-   await old.waitForFunction(async()=>!(await caches.has('grizzly-04-v1'))&&await caches.has('grizzly-013-v1'))
    await old.evaluate(async()=>{
     const r=await navigator.serviceWorker.ready
-    if(r.active.state!=='activated')await new Promise(resolve=>r.active.addEventListener('statechange',resolve,{once:true}))
+    const changed=new Promise((resolve,reject)=>{
+     const timeout=setTimeout(()=>reject(Error('No controller change')),12000)
+     navigator.serviceWorker.addEventListener('controllerchange',()=>{clearTimeout(timeout);resolve()},{once:true})
+    })
+    await r.update()
+    await changed
    })
-   await old.goto(base+'index.html',{waitUntil:'domcontentloaded'})
+   await old.waitForFunction(()=>navigator.serviceWorker.controller.state==='activated')
+   console.log('Cached versions',await old.evaluate(()=>caches.keys()))
+   assert.equal(await old.evaluate(()=>caches.has('grizzly-04-v1')),false)
+   assert.equal(await old.evaluate(()=>caches.has('grizzly-013-v1')),true)
+   await old.reload({waitUntil:'domcontentloaded'})
    console.log('After upgrade',await old.title(),(await old.locator('body').innerText()).slice(0,200))
    await old.getByText('Mój plan i cele',{exact:true}).click()
    assert.equal(await old.locator('[name=walking]').inputValue(),'7200')
