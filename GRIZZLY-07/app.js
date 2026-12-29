@@ -51,7 +51,7 @@ function home(){
  const unit=[' kcal',' g',''][i],goal=db.goals[i],pct=Math.min(100,v/goal*100)
  return '<div><div class="dial" style="--pct:'+pct+'%"><b>'+v+'</b></div><b>'+['Energia','Białko','Kroki'][i]+'</b><small>z '+goal+unit+'</small></div>'
  }).join('')
- return pending14()+setup13()+'<div class="rings">'+rings+'</div><div class="wild"><h1>Trening '+('AB'[db.next])+'</h1><p>Ćwiczenia · '+plan.length+'</p>'+btn(d.sets.length?'Wróć do treningu · '+d.sets.length+' serii':'▶  Rozpocznij','go(1)')+'</div>'+btn('＋ Dodaj posiłek','go(2)','outline')+
+ return pending14()+setup13()+'<div class="rings">'+rings+'</div>'+hero16(plan)+btn('＋ Dodaj posiłek','go(2)','outline')+
  today16()+'<p class="last">Ostatni trening · '+(db.log.length?esc(db.log[0].date):'brak wpisu')+'</p>'+
 card('<h2>Jak się czujesz?</h2>'+fold('Wklej dane ze Skrótów iOS','<p>Data, czas snu i kroki z dzisiaj. Przykład formatu</p><label>'+day()+';07:30;6200<input id=health9 autocomplete=off></label>'+btn('Uzupełnij pola','health9()')+'<p role=status id=healthStatus9></p>')+form('checkin(this)',row(field('Sen · godz.','sleep',d.sleep,'any',false),field('Kroki','steps',d.steps,1,false))+'<label>Energia<select name=feel>'+['Dobra','Średnia','Niska'].map((t,i)=>'<option '+(d.feel===i?'selected':'')+'>'+t+'</option>').join('')+'</select></label><label><input style="width:auto" type=checkbox name=pain '+(d.pain?'checked':'')+'> Ból lub niestabilność</label>','Zapisz dzień')+'<p>'+advice()+'</p>')+
 card(fold('Cardio i spacer'+(d.cardio?' · '+d.cardio+' min':''),form('cardio16(this)',field('Łączny czas dziś · min','minutes',d.cardio??'',1),'Zapisz aktywność')))+card(fold('Cele dzienne',form('targets(this)',field('kcal','k',g[0])+field('Białko · g','p',g[1])+field('Kroki','s',g[2]),'Zmień cele')))}
@@ -102,14 +102,14 @@ async function undo(i){
 }
 function addfood(f){db.food.push([f.title1.value,...['k','p','g'].map(k=>num(f,k))]);go()}
 async function stock(i){let v=await ask('Nowy łączny zapas w gramach',db.food[i][3]);if(v===null||!fresh())return;let n=Number(v.replace(',','.'));if(Number.isFinite(n)&&n>=0)db.food[i][3]=n;save();render()}
-function stats(){return '<h1>Postępy</h1>'+activity16()+performance16()+panel10()+coach7()+card(fold('Ustawienia i diagnostyka', '<p>GRIZZLY 0.16 · '+(navigator.onLine?'Online':'Bez sieci')+'<br>Wpisy lokalne · '+Object.keys(db.days).length+' dni<br>Przerwa · '+(db.pause||90)+' s</p>'+btn('Sprawdź aktualizacje','updateApp()')+'<p><a href="./aktualizacja.html">Otwórz aktualizator</a></p><p>Cele zmienisz w zakładce Dziś, a czas przerwy w Treningu.</p>'))+trends()+card(form('measure(this)',row(field('Waga · kg','weight',d.weight,'any',false),field('Pas · cm','waist',d.waist,'any',false)),'Zapisz pomiar'))+card('<h2>Historia dni</h2>'+Object.entries(db.days).reverse().map(([k,a])=>'<p>'+esc(k)+' · '+(a.weight?a.weight+' kg · ':'')+(a.waist?a.waist+' cm · ':'')+(a.cardio?a.cardio+' min cardio · ':'')+(a.sleep!=null?a.sleep+' h snu · ':'')+(a.steps!=null?a.steps+' kroków · ':'')+groups16(a.meals).length+' wpisów diety</p>').join(''))+card('<h2>Sesje · '+db.log.length+'</h2>'+db.log.map(l=>fold(esc(l.date)+' · '+esc(l.type)+(Number.isFinite(l.seconds)?' · '+Math.floor(l.seconds/60)+' min':''),l.sets.map(s=>'<p>'+esc(s[0])+' · '+s[1]+' kg × '+s[2]+' · RIR '+s[3]+'</p>').join(''))).join(''))+card('<h2>Kopia lokalna</h2><p>Usunięcie danych przeglądarki może skasować dziennik. Zapisuj kopię w prywatnym miejscu. Plik jest niezaszyfrowany.</p>'+btn('Eksportuj JSON','backup()')+recoveryPanel14()+'<label>Przywróć własną kopię<input type=file accept=".json" ></label>')}
+function stats(){return '<h1>Postępy</h1><div class="short16"><a href="#perf16">Siła</a><a href="#monthly16">Miesiąc</a><a href="#account16">Konto</a><a href="#files16">Pliki</a></div>'+activity16()+performance16()+panel10()+coach7()+card(fold('Ustawienia i diagnostyka', '<p>GRIZZLY 0.16 · '+(navigator.onLine?'Online':'Bez sieci')+'<br>Wpisy lokalne · '+Object.keys(db.days).length+' dni<br>Przerwa · '+(db.pause||90)+' s</p>'+btn('Sprawdź aktualizacje','updateApp()')+'<p><a href="./aktualizacja.html">Otwórz aktualizator</a></p><p>Cele zmienisz w zakładce Dziś, a czas przerwy w Treningu.</p>'))+trends()+card(form('measure(this)',row(field('Waga · kg','weight',d.weight,'any',false),field('Pas · cm','waist',d.waist,'any',false)),'Zapisz pomiar'))+card('<h2>Historia dni</h2>'+Object.entries(db.days).reverse().map(([k,a])=>'<p>'+esc(k)+' · '+(a.weight?a.weight+' kg · ':'')+(a.waist?a.waist+' cm · ':'')+(a.cardio?a.cardio+' min cardio · ':'')+(a.sleep!=null?a.sleep+' h snu · ':'')+(a.steps!=null?a.steps+' kroków · ':'')+groups16(a.meals).length+' wpisów diety</p>').join(''))+card('<h2>Sesje · '+db.log.length+'</h2>'+db.log.map(l=>fold(esc(l.date)+' · '+esc(l.type)+(Number.isFinite(l.seconds)?' · '+Math.floor(l.seconds/60)+' min':''),l.sets.map(s=>'<p>'+esc(s[0])+' · '+s[1]+' kg × '+s[2]+' · RIR '+s[3]+'</p>').join(''))).join(''))+card('<h2 id="files16">Pliki i przenoszenie danych</h2>'+fold('Eksport do Excela','<p>CSV z separatorem średnikowym. Dane są niezaszyfrowane. Pełną kopię do ponownego importu zapiszesz niżej w JSON.</p>'+btn('Pobierz serie CSV','export16(1)')+btn('Pobierz dni CSV','export16(2)'))+fold('Przenoszę dziennik na inny adres','<p>Na starym adresie wybierz właściwy profil i wyeksportuj JSON. Na nowym otwórz ten sam profil i przywróć plik poniżej. Przed potwierdzeniem porównaj liczbę sesji i posiłków. Zapisz kopię obu dzienników, bo import je zastępuje.</p>')+'<h2>Kopia lokalna</h2><p>Usunięcie danych przeglądarki może skasować dziennik. Zapisuj kopię w prywatnym miejscu. Plik jest niezaszyfrowany.</p>'+btn('Eksportuj JSON','backup()')+recoveryPanel14()+'<label>Przywróć własną kopię<input type=file accept=".json" ></label>')}
 function measure(f){
  const get=k=>f.elements[k].value===''?null:num(f,k)
  const weight=get('weight'),waist=get('waist')
  if([weight,waist].some(v=>v!==null&&(!Number.isFinite(v)||v<=0)))return alert('Podaj dodatni pomiar lub zostaw puste pole.')
  Object.assign(d,{weight,waist});go()
 }
-function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='GRIZZLY-'+day()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+function backup(){file16('GRIZZLY-'+day()+'.json','application/json',JSON.stringify(db))}
 async function restore(f,before=baseline,source='Plik JSON',guard=()=>true){const epoch=profileEpoch;try{let raw=await f.files[0].text();if(epoch!==profileEpoch)return;let obj=JSON.parse(raw);let numOk=n=>Number.isFinite(n)&&n>=0,nums=a=>a.every(numOk),sets=a=>a.every(s=>typeof s[0]==='string'&&s.length===4&&nums(s.slice(1)));if(!obj||!validCalendar16(obj.calendar)||!Array.isArray(obj.log)||!Array.isArray(obj.food)||!Array.isArray(obj.plan)||!Array.isArray(obj.goals)||!obj.goals.every(x=>Number.isFinite(x)&&x>0)||!obj.days||Array.isArray(obj.days)||typeof obj.days!=='object'||!Object.keys(obj.days).every(x=>/^\d{4}-\d{2}-\d{2}$/.test(x))||(obj.pause!=null&&![60,90,120].includes(obj.pause))||![0,1].includes(obj.next)||obj.plan.length!==2||!obj.plan.every(p=>p.every(n=>typeof n==='string'))||obj.food.length<8||!obj.food.every(a=>a.length===4&&typeof a[0]==='string'&&nums(a.slice(1)))||obj.goals.length!==3||!nums(obj.goals)||!obj.log.every(l=>validDate14(l.date)&&typeof l.type==='string'&&sets(l.sets))||!Object.keys(obj.days).every(validDate14)||!Object.values(obj.days).every(a=>(a.cardio==null||Number.isInteger(a.cardio)&&a.cardio>=0&&a.cardio<=1440)&&(a.workoutType==null||['A','B'].includes(a.workoutType))&&sets(a.sets)&&a.meals.every(m=>typeof m[0]==='string'&&(m.length===5||(m.length===9&&typeof m[5]==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(m[6])&&Number.isInteger(m[7])&&recipes[m[7]]&&typeof m[8]==="boolean"))&&nums(m.slice(1,4))&&Number.isInteger(m[4])&&m[4]>=-1&&m[4]<obj.food.length)&&['sleep','weight','waist','steps','feel'].every(k=>a[k]==null||numOk(a[k]))))throw Error();if(epoch!==profileEpoch||!fresh()||before!==baseline||!guard())return
  if(!await ask('Zastąpić dziennik? Obecnie: '+summary14(db)+'. '+source+': '+summary14(obj)+'. Poprzednią wersję odzyskasz w Postępach.',undefined,'Zastąp','Anuluj'))return
  if(epoch!==profileEpoch||!fresh()||before!==baseline||!guard())return
@@ -174,7 +174,7 @@ let a=days.map(x=>x[1][k]).filter(Number.isFinite).slice(-14)
 if(!a.length)return '<p>'+name+' · brak danych</p>'
 let min=Math.min(...a),max=Math.max(...a),delta=fmt(a[a.length-1]-a[0])
 return row('<b>'+name+' · '+a[a.length-1]+' '+u+'</b>','<small>'+(a.length>1?'Zmiana '+(delta>0?'+':'')+delta+' '+u:'Pierwszy pomiar')+'</small>')+'<div style="display:flex;align-items:end;gap:4px;height:53px;margin:6px 0 18px">'+a.map(v=>'<span style="flex:1;max-width:23px;border-radius:4px;background:var(--c);height:'+(10+40*(v-min)/(max-min||1))+'px"></span>').join('')+'</div>'}).join('')+'<small>Do 14 wpisów, od najstarszego. Zmiana od pierwszego widocznego pomiaru.</small>')}
-const commands={inspectDay16,pin16,copyWeek16,repeat16,focusGo16,focusNext16,generate16,swap16,clear16,fill15,other15,recover14,resume14,fromDevice14,draft10,copy10,health9,lookup9,draft8,copy8,login7,logout7,push7,pull7,analyze7,updateApp,weekAt,showList,pauseFor,go,change,finish,undo,stock,backup,buy,qty,portion,removeSet:i=>{d.sets.splice(i,1);if(!d.sets.length)resetTimer16();save();render()}}
+const commands={export16,inspectDay16,pin16,copyWeek16,repeat16,focusGo16,focusNext16,generate16,swap16,clear16,fill15,other15,recover14,resume14,fromDevice14,draft10,copy10,health9,lookup9,draft8,copy8,login7,logout7,push7,pull7,analyze7,updateApp,weekAt,showList,pauseFor,go,change,finish,undo,stock,backup,buy,qty,portion,removeSet:i=>{d.sets.splice(i,1);if(!d.sets.length)resetTimer16();save();render()}}
 document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if(!b||!fresh())return;let [,k,args]=b.dataset.action.match(/^(\w+)\(([-\d,]*)\)$/);commands[k](...(args?args.split(',').map(Number):[]))})
 document.addEventListener('submit',e=>{e.preventDefault();if(!fresh())return;let f=e.target;let [,k,i]=f.dataset.send.match(/^(\w+)\(this,?(\d*)\)$/);({pick16,cardio16,settings15,foodPrefs15,costs15,configure13,saveProduct9,measure,targets,checkin,setEntry,eat,addfood})[k](f,+i)})
 document.addEventListener('change',e=>{if(['photo9','gallery9'].includes(e.target.id))photo9(e.target);else if(e.target.type==='file')restore(e.target)})
@@ -210,7 +210,7 @@ function coach7(){
  "<hr><h2>Zapytaj w ChatGPT</h2><p>Bez opłat API. Raport zawiera wyniki do 3 treningów, bez informacji o bólu i śnie. Wklej go w swoim czacie.</p><label>Twoje pytanie<textarea id=\"ask8\" maxlength=\"800\" rows=\"2\" style=\"width:100%;font:inherit\" placeholder=\"Co poprawić na następnym treningu?\"></textarea></label>"+btn('Przygotuj raport','draft8()','main')+'<div id="preview8" hidden><label>Raport do edycji<textarea id="out8" rows="8" style="width:100%;font:inherit"></textarea></label>'+btn('Kopiuj raport','copy8()','main')+'<p id="note8" role="status"></p></div><hr><h2>Trener AI · płatne API</h2><p>Wysyłasz pytanie, wyniki do 3 sesji, średni sen, energię i informację o bólu do OpenAI przez Supabase. Odpowiedź nie zmienia planu.</p>'+
  (session?'<label><input id="auto7" type="checkbox" style="width:auto" '+(auto7?'checked':'')+'> Analizuj automatycznie po zakończeniu treningu do wylogowania (płatne API)</label><textarea id="question7" maxlength="400" placeholder="Co zmieniło się od poprzedniej sesji?" style="width:100%;font:inherit;padding:12px;border-radius:12px"></textarea>'+btn('Analizuj przez płatne API','analyze7()','main'):'<small>Wymaga połączenia z kontem i aktywnego API.</small>')+
  '<p id="reply7" style="white-space:pre-wrap" aria-live="polite"></p>')+
- card('<h2>'+ (session?'Konto połączone':'Dziennik lokalny')+'</h2><p id="status7" role="status">'+esc(notice)+'</p>'+
+ card('<h2 id="account16">'+ (session?'Konto połączone':'Dziennik lokalny')+'</h2><p id="status7" role="status">'+esc(notice)+'</p>'+
  (session?btn('Przenieś kopię z urządzenia','fromDevice14()')+'<p>Kopia lokalna konta pozostaje w przeglądarce bez szyfrowania. Pobierz przed edycją na drugim urządzeniu. Wyślij po zmianach. Każda kopia obejmuje cały dziennik.</p>'+row(btn('↓ Pobierz','pull7()'),btn('↑ Wyślij','push7()'))+btn('Wyloguj','logout7()'):'<p>Każdy, kto korzysta z tej przeglądarki, widzi wpisy urządzenia. Zaloguj się przed dodaniem prywatnych wpisów. Starsze dane pozostają tutaj. Aby je przenieść, wyeksportuj JSON i przywróć go po zalogowaniu na własne konto.</p>'+fold('Zaloguj do GRIZZLY','<label>E-mail<input id="email7" type="email" autocomplete="username"></label><label>Hasło konta GRIZZLY<input id="pass7" type="password" autocomplete="current-password"></label>'+btn('Zaloguj','login7()','main'))))
 }
 async function task7(fn){
@@ -436,7 +436,7 @@ function periods10(m){
 }
 function panel10(){
  const now=day().slice(0,7),months=new Set([now,prior10(now),...Object.keys(db.days).map(k=>k.slice(0,7)),...db.log.map(l=>l.date.slice(0,7))])
- return card('<small>GRIZZLY / MIESIĄC</small><h2>Bilans miesiąca</h2><label>Okres<select id="month10">'+[...months].filter(m=>/^\d{4}-(0[1-9]|1[012])$/.test(m)&&m<=now).sort().reverse().map(m=>'<option value="'+m+'">'+new Date(m+'-01T12:00:00').toLocaleDateString('pl',{month:'long',year:'numeric'})+'</option>').join('')+'</select></label><div id="body10">'+table10(now)+'</div>')
+ return card('<small>GRIZZLY / MIESIĄC</small><h2 id="monthly16">Bilans miesiąca</h2><label>Okres<select id="month10">'+[...months].filter(m=>/^\d{4}-(0[1-9]|1[012])$/.test(m)&&m<=now).sort().reverse().map(m=>'<option value="'+m+'">'+new Date(m+'-01T12:00:00').toLocaleDateString('pl',{month:'long',year:'numeric'})+'</option>').join('')+'</select></label><div id="body10">'+table10(now)+'</div>')
 }
 function table10(m){
  const [a,b]=periods10(m)
@@ -717,11 +717,11 @@ function workout16(k){
  if(done)return '✓ '+esc(done.type)
  if(k<day())return '—'
  if(k===day()&&d.sets.length)return 'W toku · '+'AB'[db.next]
- if(k===day()&&d.pain)return 'Bez sugestii'
+ if(k===day()&&rest16())return 'Przerwa'
  const recent=db.log.filter(l=>l.date<=day()).map(l=>l.date).sort().at(-1)
- const start=Math.max(Date.parse(day())+(d.pain&&!d.sets.length?86400000:0),recent?Date.parse(recent)+172800000:0)
+ const start=d.sets.length?Date.parse(day())+172800000:Math.max(Date.parse(day())+(rest16()?86400000:0),recent?Date.parse(recent)+172800000:0)
  const gap=(Date.parse(k)-start)/86400000
- return gap<0||gap%2?'Przerwa':'Plan '+'AB'[(db.next+gap/2)%2]
+ return gap<0||gap%2?'Przerwa':'Plan '+'AB'[(db.next+(d.sets.length?1:0)+gap/2)%2]
 }
 function build16(){
  const pool=choices16(),out={},uses=counts16([]),nutrition=recipes.map((_,j)=>macros16(j))
@@ -809,6 +809,7 @@ function week16(){
  '<p>Trening A/B co drugi dzień. Dobieram do trzech dań na dzień według celów i wybranych przepisów. Sumy obejmują tylko plan i mogą odbiegać od celu.</p>'+
  btn(n?'Ułóż ponownie':'Ułóż tydzień','generate16()','main')+
  '<a href="#shop16">Przejdź do zakupów ↓</a><div class="calendar16">'+dates.map(dayCard16).join('')+'</div>'+
+ fold('Treningi w kalendarzu','<p>Plik ICS obejmuje pozostałe dni treningowe zaznaczone w tym tygodniu jako Plan A lub Plan B. Wydarzenia są całodniowe. Zmiany w aplikacji nie aktualizują wcześniej zaimportowanego pliku.</p>'+btn('Pobierz treningi ICS','export16(3)'))+
  (n?btn('Kopiuj plan i zakupy','copyWeek16()','outline')+'<p role=status id=weekMsg16></p><textarea id=export16 hidden readonly rows=8 aria-label="Plan i zakupy"></textarea>':'')+
  (n?'<p>Pozostałe porcje · '+n+'. Składniki są już na liście zakupów.</p>'+btn('Wyczyść propozycje','clear16()','outline'):''))
 }
@@ -819,8 +820,8 @@ function today16(){
 function performance16(){
  const history=db.log.slice().sort((a,b)=>b.date.localeCompare(a.date))
  const names=[...new Set(history.flatMap(l=>l.sets.map(s=>s[0])))]
- if(!names.length)return card('<h2>Wyniki ćwiczeń</h2><p>Po pierwszym zakończonym treningu zobaczysz tu ciężary i powtórzenia.</p>')
- return card('<small>HISTORIA SIŁOWA</small><h2>Wyniki ćwiczeń</h2><p>Najcięższa seria i suma powtórzeń z ostatnich sześciu sesji. Rekord obejmuje całą historię.</p>'+names.map(n=>{
+ if(!names.length)return card('<h2 id="perf16">Wyniki ćwiczeń</h2><p>Po pierwszym zakończonym treningu zobaczysz tu ciężary i powtórzenia.</p>')
+ return card('<small>HISTORIA SIŁOWA</small><h2 id="perf16">Wyniki ćwiczeń</h2><p>Najcięższa seria i suma powtórzeń z ostatnich sześciu sesji. Rekord obejmuje całą historię.</p>'+names.map(n=>{
   const points=history.filter(l=>l.sets.some(s=>s[0]===n)).map(l=>{
    const a=l.sets.filter(s=>s[0]===n),top=a.slice().sort((x,y)=>y[1]-x[1]||y[2]-x[2])[0]
    return {date:l.date,kg:top[1],reps:top[2],sum:a.reduce((v,s)=>v+s[2],0)}
@@ -1013,4 +1014,76 @@ function comparison16(){
  const cell=o=>'<div>'+(o?'<b>'+o.v+'</b>'+(o.n?'<small>'+o.n+' / 7 dni</small>':''):'—')+'</div>'
  return fold('Porównaj ostatnie 7 dni','<p>Okres do dziś i poprzednie siedem dni. Średnie pomijają brakujące pomiary. Częściowy zapis posiłków zaniża wynik.</p><div class="compare16"><b>Wskaźnik</b><div>Teraz</div><div>Wcześniej</div></div>'+
  ['Treningi','Serie','Cardio (min)','Śr. kroki','Śr. sen (h)','Śr. masa (kg)','Śr. kcal','Śr. białko (g)'].map((name,i)=>'<div class="compare16"><b>'+name+'</b>'+cell(current[i])+cell(last[i])+'</div>').join(''))
+}
+
+function file16(name,mime,contents){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([contents],{type:mime}))
+ a.download=name;document.body.appendChild(a);a.click();a.remove()
+ setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+function csv16(rows){
+ function cell(v){
+  if(v==null)return ''
+  if(typeof v==='number')return Number.isFinite(v)?String(v).replace('.',','):''
+  let value=String(v).replace(/[\r\n\t]/g,' ')
+  if(/^\s*[=+@-]/.test(value))value="'"+value
+  return '"'+value.replace(/"/g,'""')+'"'
+ }
+ return '\uFEFF'+rows.map(row=>row.map(cell).join(';')).join('\r\n')+'\r\n'
+}
+function sessionRows16(){
+ const rows=[['Data','Sesja','Plan','Ćwiczenie','Seria ćwiczenia','Ciężar (kg)','Powtórzenia','RIR']]
+ const logs=db.log.slice().reverse().sort((a,b)=>a.date.localeCompare(b.date))
+ logs.forEach((l,i)=>{
+  const seen=new Map()
+  for(const [name,kg,reps,rir] of l.sets){
+   seen.set(name,(seen.get(name)||0)+1)
+   rows.push([l.date,i+1,l.type,name,seen.get(name),kg,reps,rir])
+  }
+ })
+ return rows
+}
+function dailyRows16(){
+ const rows=[['Data','Treningi','Serie','Cardio (min)','Kroki','Sen (h)','Masa (kg)','Pas (cm)','Kcal','Białko (g)']]
+ const keys=new Set([...Object.keys(db.days),...db.log.map(l=>l.date)])
+ for(const k of [...keys].sort()){
+  const a=db.days[k]||{},logs=db.log.filter(l=>l.date===k)
+  const total=i=>a.meals?.length?fmt(a.meals.reduce((v,m)=>v+m[1]*m[i]/100,0)):null
+  rows.push([k,logs.length,logs.reduce((s,l)=>s+l.sets.length,0),a.cardio,a.steps,a.sleep,a.weight,a.waist,total(2),total(3)])
+ }
+ return rows
+}
+function calendarFile16(){
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//GRIZZLY//Training plan//PL','CALSCALE:GREGORIAN']
+ const stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z'
+ for(const k of dates16(db.week)){
+  const plan=workout16(k)
+  if(!['Plan A','Plan B'].includes(plan))continue
+  const date=k.replaceAll('-',''),end=dates16(k)[1].replaceAll('-','')
+  lines.push('BEGIN:VEVENT','UID:grizzly-'+date+'@grizzly.local','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+date,'DTEND;VALUE=DATE:'+end,'SUMMARY:GRIZZLY - Trening '+plan.slice(-1),'CLASS:PRIVATE','TRANSP:TRANSPARENT','END:VEVENT')
+ }
+ if(lines.length===4)return ''
+ return [...lines,'END:VCALENDAR',''].join('\r\n')
+}
+function export16(kind){
+ if(kind===3){
+  const contents=calendarFile16()
+  if(!contents)return alert('W tym tygodniu nie ma już zaplanowanych treningów.')
+  return file16('GRIZZLY-plan-'+db.week+'.ics','text/calendar;charset=utf-8',contents)
+ }
+ const rows=kind===1?sessionRows16():dailyRows16()
+ if(rows.length===1)return alert('Brak wpisów do eksportu.')
+ file16('GRIZZLY-'+(kind===1?'serie':'dni')+'-'+day()+'.csv','text/csv;charset=utf-8',csv16(rows))
+}
+
+function rest16(){return !!d.pain||d.feel===2||d.sleep!=null&&d.sleep<6}
+function hero16(plan){
+ const status=workout16(day()),next='Trening '+'AB'[db.next]
+ const active=d.sets.length>0,finished=status.startsWith('✓')
+ const rest=finished||status==='Przerwa'||d.pain||d.feel===2||d.sleep!=null&&d.sleep<6
+ const heading=active?next:finished?'Trening zapisany':rest?'Dzień przerwy':next
+ const detail=active?'W toku · '+d.sets.length+' serii':rest?'Następny · '+next:'Ćwiczenia · '+plan.length
+ const action=active?'Wróć do treningu':rest?'Zobacz plan':'▶  Rozpocznij'
+ return '<div class="wild"><h1>'+heading+'</h1><p>'+detail+'</p>'+btn(action,'go(1)')+'</div>'
 }

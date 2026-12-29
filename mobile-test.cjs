@@ -129,6 +129,7 @@ async function exercise(engine,base){
   unreachable=true
   if(engine===chromium)await c.setOffline(true)
   await page.reload({waitUntil:'domcontentloaded'})
+  assert.equal(await page.locator('.wild h1').first().textContent(),'Trening zapisany')
   await see('Trening B')
   assert.deepEqual(await page.locator('.dial b').allTextContents(),['125','8','6200'])
   await click('Dieta');await page.getByRole('button',{name:'Cofnij',exact:true}).first().click()
