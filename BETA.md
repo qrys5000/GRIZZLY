@@ -2,11 +2,19 @@
 
 I built GRIZZLY to keep my workouts and meals in one place on my phone. I can log sets in the gym without a connection, track what I ate and compare two months without moving everything into a spreadsheet. The interface is in Polish.
 
-## Checking my weekly sets in 0.18
+## Workout changes in 0.19
+
+I check **Seria rozgrzewkowa** before saving a warm-up. It only needs weight and reps. The next entry defaults to a working set. Warm-ups stay in the daily journal and the CSV export, outside the records, progression suggestions, rest timer and working set totals. Saving a warm-up alone won't advance the A/B rotation.
+
+The session clock starts with the first working set. I keep an estimate from that point and compare it with the elapsed time at the end. The five-minute warm-up allowance is excluded from that comparison. I can also record a reason for a swap. Leaving it blank stores no reason.
+
+I can switch themes on **Dziś**. Each journal keeps its own choice. The workout check-in shows the number of nights behind the sleep average.
+
+## Checking my weekly sets
 
 I open **Postępy → Serie według partii** to compare the last seven days with the seven before them. The third column shows what I have left today and over the next six days. An unfinished set entry counts as soon as I save it. Finishing the session moves it into history without counting it again.
 
-I count every logged set with positive reps. The journal doesn't yet distinguish warm-ups from working sets. Each exercise has one primary group. Assisting groups have their own breakdown. **Przypisz partie do ćwiczeń** lets me correct a tag for that exercise across the journal. Unknown exercises stay in the total.
+Older entries have no set type. I keep them in the totals and label them as unclassified in the day view and CSV. Each exercise has one primary group. Assisting groups have their own breakdown. **Przypisz partie do ćwiczeń** lets me correct a tag for that exercise across the journal. Unknown exercises stay in the total.
 
 When I compare a replacement, I assume I'm training today. The preview shows the change in planned sets for the affected primary groups. A paid review also receives recorded and projected counts. The model doesn't edit the routine.
 

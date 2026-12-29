@@ -110,7 +110,16 @@ nav svg{display:block;width:23px;margin:0 auto 4px}nav button.lit{border-bottom-
 .old18{background:#a4a89e}.now18{background:var(--g)}.next18{background:var(--p)}
 #loads18 details details{margin-left:8px;padding:6px;border-left:2px solid var(--line)}
 #loads18 label{display:block;padding:5px 0}
-#warning button{margin-left:5px}
+#warning button{margin-left:5px;color:var(--ink)}
+.warm19{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:700}
+.warm19 input{width:20px;height:20px;accent-color:var(--g)}
+form:has(.warm19 input:checked){padding:10px;background:var(--soft);border-radius:16px}
+.grid16 .warmDay19{box-shadow:inset 0 0 0 2px var(--g)}
+.dark17 input:disabled{opacity:.6}
+.dark17 #warning:not(:empty){background:#502e21;color:#ffe1ce}
+.dark17 .grid16 button[aria-pressed=true]{outline-color:var(--p)}
+.dark17 .goal9{border-color:var(--g)}
+.dark17 .totals div{background:var(--soft)}
 </style><link rel=manifest href="./manifest.webmanifest"><meta name=apple-mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-title content=GRIZZLY><link rel=apple-touch-icon href="./icon.png">
 <body><header><svg width=35 height=35 viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M7 15C0 7 9 2 14 8Q20 5 26 8C32 2 40 8 33 15L34 23 25 33Q20 37 15 33L6 23Z"/><path d="M11 16l5 2m13-2-5 2M17 25h6l-3 3zM20 28v3"/></svg> GRIZZLY <small id="date"></small></header><small id="mode" style="color:var(--c)">Uruchamianie…</small><output id="warning"></output><div id="profile11"></div><main id="app"><h1>Twój dziennik</h1><section>Jeśli ten ekran pozostaje widoczny, otwórz adres GRIZZLY bezpośrednio w Safari, włącz JavaScript i odśwież stronę.</section></main><nav id="nav"></nav><button hidden id="rest" ></button>
 <script src="./app.js"></script></body></html>
