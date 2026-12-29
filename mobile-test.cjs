@@ -22,6 +22,8 @@ async function exercise(engine,base){
    legacy=true
    const old=await upgrade.newPage()
    old.setDefaultTimeout(15000)
+   await upgrade.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort())
+   old.on('pageerror',err=>console.error(err.message))
    await old.goto(base)
    await old.waitForFunction(()=>!!navigator.serviceWorker.controller)
    await old.evaluate(()=>localStorage.setItem('grizzly-v1',JSON.stringify({
@@ -31,7 +33,13 @@ async function exercise(engine,base){
    legacy=false
    await old.evaluate(async()=>{const r=await navigator.serviceWorker.ready;await r.update()})
    await old.waitForFunction(async()=>!(await caches.has('grizzly-04-v1'))&&await caches.has('grizzly-013-v1'))
-   await old.reload()
+   await old.evaluate(async()=>{
+    const r=await navigator.serviceWorker.ready
+    if(r.active.state!=='activated')await new Promise(resolve=>r.active.addEventListener('statechange',resolve,{once:true}))
+   })
+   await old.goto(base+'index.html',{waitUntil:'domcontentloaded'})
+   console.log('After upgrade',await old.title(),(await old.locator('body').innerText()).slice(0,200))
+   await old.getByText('Mój plan i cele',{exact:true}).click()
    assert.equal(await old.locator('[name=walking]').inputValue(),'7200')
    await old.getByRole('button',{name:'Trening',exact:true}).click()
    await old.getByText('Legacy A',{exact:true}).first().waitFor()
