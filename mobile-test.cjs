@@ -49,7 +49,7 @@ async function exercise(engine,base){
    await old.getByText('Mój plan i cele',{exact:true}).click()
    assert.equal(await old.locator('[name=walking]').inputValue(),'7200')
    await old.getByRole('button',{name:'Trening',exact:true}).click()
-   await old.getByText('Legacy A',{exact:true}).first().waitFor()
+   await old.getByRole('heading',{name:'Legacy A',exact:true}).waitFor()
    await old.evaluate(()=>{
     const key='grizzly-v1',data=JSON.parse(localStorage.getItem(key))
     const date=n=>new Date(Date.now()-86400000*n).toISOString().slice(0,10)
