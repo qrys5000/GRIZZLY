@@ -13,7 +13,7 @@ for(const [code,parity] of [...['5900242004789','5901939000770','5901753000628',
  let arr=[...bits].flatMap(c=>Array(4).fill(+c))
  assert.equal(r('line9('+JSON.stringify(arr)+')'),code.endsWith('32')?undefined:code)
 }
-r('go(1);d.sleep=8;d.feel=0;db.log=[{date:day(),sets:[["X",40,7,3],["X",40,8,2]]}]')
+r('go(1);d.sleep=8;d.feel=0;db.log=[{date:new Date(Date.parse(day())-3*86400000).toISOString().slice(0,10),sets:[["X",40,7,3],["X",40,8,2]]}]')
 assert.match(r('goal9("X")'),/40 kg × 8/)
 r('d.sets=[["X",40,7,1]]')
 assert.doesNotMatch(r('goal9("X")'),/kg/)

@@ -12,6 +12,12 @@ Open **Dziś** and expand the plan above the progress rings. Set your own target
 
 If a workout runs past midnight, the unfinished sets appear on the home screen. Save them to history under the original date.
 
+## How I use the coach
+
+The next set is calculated locally from the last two sessions. I can copy a target into the form, but I still enter the actual reps in reserve before saving. Weight increases are off by default. I set the smallest available increment for an exercise under **Historia i progresja**. The app only suggests it after two comparable sessions and caps the step at 5%. These are app settings, not a medical assessment.
+
+The meal picker ranks whole recipes using the remaining calories and protein, planned portions and missing ingredients. I can hide recipes and enter my own prices per kg. The weekly estimate covers missing quantities, not whole packs. Missing prices are flagged.
+
 ## Where the data lives
 
 The device journal is visible to anyone using that browser profile. Signing in opens a separate local journal for that Supabase account. Reloading returns to the device journal. Always check the name at the top before entering data.
