@@ -89,6 +89,15 @@ nav svg{display:block;width:23px;margin:0 auto 4px}nav button.lit{border-bottom-
 .compare16{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:6px;align-items:center;font-size:13px;border-bottom:1px solid var(--line);padding:9px 0}
 .compare16 small{font-size:11px;display:block}
 .compare16>div{text-align:right}
+.tools17{margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:16px}
+.tools17 small{display:block}
+.tools17 summary{padding:10px 0}
+.dark17{--ink:#eef3e8;--g:#a9d8af;--c:#c5d5c7;--p:#f3b897;--line:#364c42;--paper:#101c17;--soft:#21352b;color-scheme:dark}
+.dark17 :is(small,label,p,nav button,#mode,#profile11,.month10 tr>:last-child){color:#b4cabb}
+.dark17 :is(input,textarea,select,.calendar16,.short16 a,.dayReport16,.grid16 button:not(.strength,.walk,.both)){background:var(--soft);border-color:var(--line);color:var(--ink)}
+.dark17 :is(.forest,.wild,.forest small,.wild p,nav .lit){color:var(--ink)}
+.dark17 .weekSwitch16 .lit,.dark17 .wild button{background:var(--ink);color:var(--paper)}
+.dark17 .dial{--tone:#91c9a1;background:conic-gradient(var(--tone) var(--pct),#30473b 0)}
 </style><link rel=manifest href="./manifest.webmanifest"><meta name=apple-mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-title content=GRIZZLY><link rel=apple-touch-icon href="./icon.png">
 <body><header><svg width=35 height=35 viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M7 15C0 7 9 2 14 8Q20 5 26 8C32 2 40 8 33 15L34 23 25 33Q20 37 15 33L6 23Z"/><path d="M11 16l5 2m13-2-5 2M17 25h6l-3 3zM20 28v3"/></svg> GRIZZLY <small id="date"></small></header><small id="mode" style="color:var(--c)">Uruchamianie…</small><output id="warning"></output><div id="profile11"></div><main id="app"><h1>Twój dziennik</h1><section>Jeśli ten ekran pozostaje widoczny, otwórz adres GRIZZLY bezpośrednio w Safari, włącz JavaScript i odśwież stronę.</section></main><nav id="nav"></nav><button hidden id="rest" ></button>
 <script src="./app.js"></script></body></html>

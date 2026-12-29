@@ -1,4 +1,4 @@
-const cacheName='grizzly-016-v1'
+const cacheName='grizzly-017-v1'
 const files=['./','./index.html','./app.js','./manifest.webmanifest','./icon.png','./wood.png']
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
