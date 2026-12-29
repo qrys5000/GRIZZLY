@@ -7,19 +7,20 @@
 - Edit the same backup on two devices. Check that the second upload warns me before replacing newer entries.
 - Scan three products and one unknown barcode. Compare serving sizes, calories and protein with the labels.
 
+## In the 0.17 beta
+
+I can move an exercise to the end of today's session, review a substitute against the next six days and shorten a workout without changing the saved routine. The planner also takes busy days, expiry dates and recent food choices into account.
+
 ## Next up at the gym
 
-I want to handle the two things that break my routine most easily.
-
-1. **The bench is taken.** Pick a substitute for today, keep the original workout intact and show the last weight used for the substitute.
-2. **I only have 25 minutes.** Pick the exercises to keep, estimate the time from my recent sessions and let me see what was left out before I start.
-
-I want to finish a shortened workout without having skipped exercises count as failed sets.
+1. Compare the estimated length of a short session with the actual time on a busy day.
+2. Let me tag my own exercises by movement pattern and equipment so I can compare more of them offline.
+3. Check how a missed session affects next week's schedule and show the changes before exporting another calendar file.
 
 ## Sunday planning
 
 - Let me enter pack sizes and prices, then show what the whole basket will cost at checkout.
-- Mark ingredients to use first and suggest a meal that uses them. Explain which items I still need to buy.
+- Track separate packs of the same product with different expiry dates.
 - Compare planned meals with what I actually ate. Let me keep the dishes that worked when I build next week's menu.
 
 ## How I'll decide what stays
