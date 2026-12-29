@@ -2,6 +2,18 @@
 
 I built GRIZZLY to keep my workouts and meals in one place on my phone. I can log sets in the gym without a connection, track what I ate and compare two months without moving everything into a spreadsheet. The interface is in Polish.
 
+## What I added in 0.17
+
+When a machine is taken, I tap **Zajęte → na koniec** and move on. **Mam mniej czasu** keeps exercises I've already started and gives starred ones priority. The estimate includes a five-minute warm-up. It uses up to six past sessions when available. It can go over the selected time if I've already started several exercises.
+
+**Oceń zamianę** compares today's session and the next six days. The local check counts movement patterns in a small set of known exercises. It doesn't infer equivalence from similar names or convert loads between machines. I can enter a custom alternative for review. Only a recognized alternative in the same group can replace an exercise in the app, and the change lasts for one session.
+
+**Postępy → Pamięć trenera** stores my training preferences with the journal. I can opt into sending my note and tone with coach requests. A paid swap review always includes the alternatives, starred exercises in context, current sets, upcoming workouts and pain flag. It runs only when requested. Food ranking uses 28 days of logged portions and explicit skips locally.
+
+I shop on Saturday and prep on Sunday. I enter one expiry date per product in **Moja lodówka**. The planner favors ingredients close to their date and treats expired stock as unavailable. The preview estimates the cost of missing quantities, cooking time and gym time. Each week uses the stock currently on hand, so I check the fridge again before shopping.
+
+In **Dieta → Kiedy masz czas?** I mark busy days or paste dates from iOS Shortcuts, one per line in YYYY-MM-DD format. I export the revised plan as ICS. There is no background calendar sync.
+
 ## Getting started
 
 Open **Dziś** and expand the plan above the progress rings. Set your own targets, edit workouts A and B and pick a rest time. The starting values are examples. Finish a session to switch to the next workout.

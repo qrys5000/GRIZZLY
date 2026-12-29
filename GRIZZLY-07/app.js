@@ -176,7 +176,7 @@ let min=Math.min(...a),max=Math.max(...a),delta=fmt(a[a.length-1]-a[0])
 return row('<b>'+name+' · '+a[a.length-1]+' '+u+'</b>','<small>'+(a.length>1?'Zmiana '+(delta>0?'+':'')+delta+' '+u:'Pierwszy pomiar')+'</small>')+'<div style="display:flex;align-items:end;gap:4px;height:53px;margin:6px 0 18px">'+a.map(v=>'<span style="flex:1;max-width:23px;border-radius:4px;background:var(--c);height:'+(10+40*(v-min)/(max-min||1))+'px"></span>').join('')+'</div>'}).join('')+'<small>Do 14 wpisów, od najstarszego. Zmiana od pierwszego widocznego pomiaru.</small>')}
 const commands={toggle17,next17,adjust17,star17,mode17,dismiss17,replace17,ai17,export16,inspectDay16,pin16,copyWeek16,repeat16,focusGo16,focusNext16,generate16,swap16,clear16,fill15,other15,recover14,resume14,fromDevice14,draft10,copy10,health9,lookup9,draft8,copy8,login7,logout7,push7,pull7,analyze7,updateApp,weekAt,showList,pauseFor,go,change,finish,undo,stock,backup,buy,qty,portion,removeSet:i=>{d.sets.splice(i,1);if(!d.sets.length)resetTimer16();save();render()}}
 document.addEventListener('click',e=>{let b=e.target.closest('[data-action]');if(!b||!fresh())return;let [,k,args]=b.dataset.action.match(/^(\w+)\(([-\d,]*)\)$/);commands[k](...(args?args.split(',').map(Number):[]))})
-document.addEventListener('submit',e=>{e.preventDefault();if(!fresh())return;let f=e.target;let [,k,i]=f.dataset.send.match(/^(\w+)\(this,?(\d*)\)$/);({review17,block17,expirySave17,pick16,cardio16,settings15,foodPrefs15,costs15,configure13,saveProduct9,measure,targets,checkin,setEntry,eat,addfood})[k](f,+i)})
+document.addEventListener('submit',e=>{e.preventDefault();if(!fresh())return;let f=e.target;let [,k,i]=f.dataset.send.match(/^(\w+)\(this,?(\d*)\)$/);({remember17,review17,block17,expirySave17,pick16,cardio16,settings15,foodPrefs15,costs15,configure13,saveProduct9,measure,targets,checkin,setEntry,eat,addfood})[k](f,+i)})
 document.addEventListener('change',e=>{if(['photo9','gallery9'].includes(e.target.id))photo9(e.target);else if(e.target.type==='file')restore(e.target)})
 $('rest').onclick=()=>{if(!fresh())return;delete d.restEnd;until=0;$('rest').hidden=true;save()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()})
@@ -264,7 +264,7 @@ function analyze7(automatic=false){return task7(async()=>{
  let el=$('reply7'),question=automatic?'Porównaj zakończony trening z poprzednimi.':$('question7').value.trim()||'Podsumuj postęp i wskaż co obserwować.'
  el.textContent='Analizuję…'
  try{
- let res=await api7('functions/v1/grizzly-coach',{question,week:report7(),energy:d.feel,pain:!!d.pain,sessions:db.log.slice(0,3).map(l=>({date:l.date,sets:l.sets.slice(0,16),pain:!!l.pain}))})
+ let res=await api7('functions/v1/grizzly-coach',{...coachContext17(),question,week:report7(),energy:d.feel,pain:!!d.pain,sessions:db.log.slice(0,3).map(l=>({date:l.date,sets:l.sets.slice(0,16),pain:!!l.pain}))})
  el.textContent=res.answer;if(automatic&&tab===3&&$('reply7'))$('reply7').textContent=res.answer;return 'Analiza gotowa.'
  }catch(e){el.textContent=e.message;throw e}
 })}
@@ -720,7 +720,7 @@ function workout16(k){
  if(k===day()&&rest16())return 'Przerwa'
  const recent=db.log.filter(l=>l.date<=day()).map(l=>l.date).sort().at(-1)
  const start=d.sets.length?Date.parse(day())+172800000:Math.max(Date.parse(day())+(rest16()?86400000:0),recent?Date.parse(recent)+172800000:0)
- if(k>dates16(monday(1))[6]&&Date.parse(k)-Date.parse(day())>30*86400000)return '—'
+ if(Date.parse(k)-Date.parse(day())>30*86400000)return '—'
  let next=start,num=0
  for(let t=start;t<=Date.parse(k);t+=86400000){
   if(t<next||busy17(new Date(t).toISOString().slice(0,10)))continue
@@ -1178,16 +1178,35 @@ function toggle17(i){
  if(i===3)db.pass17=[]
  save();render()
 }
+function prefs17(){
+ const x=db.coach17
+ return {note:typeof x?.note==='string'?x.note.slice(0,240):'',sync:x?.sync===true,style:['Kumpelsko i konkretnie','Spokojnie','Tylko liczby'].includes(x?.style)?x.style:'Kumpelsko i konkretnie'}
+}
+function remember17(f){
+ db.coach17={note:f.elements.note.value.trim().slice(0,240),sync:f.elements.include.checked,style:f.elements.tone.value}
+ save();render()
+}
+function memoryForm17(){
+ const p=prefs17()
+ return form('remember17(this)','<label>Styl trenera<select name=tone>'+['Kumpelsko i konkretnie','Spokojnie','Tylko liczby'].map(t=>'<option '+(p.style===t?'selected':'')+'>'+t+'</option>').join('')+'</select></label><label>Moje preferencje treningowe<textarea rows=3 maxlength=240 name=note placeholder="Np. wolę maszyny, zwykle mam 45 minut.">'+esc(p.note)+'</textarea></label><label><input type=checkbox name=include '+(p.sync?'checked':'')+'> Dołącz notatkę, styl i ulubione ćwiczenia do analiz AI, także automatycznych. Dane trafią do OpenAI przez Supabase.</label><small>Preferencje zostają w dzienniku i jego kopiach. Nie wpisuj danych wrażliwych. Osobna ocena zamiany zawsze uwzględnia gwiazdki.</small>','Zapisz preferencje')
+}
+function coachContext17(){
+ const p=prefs17()
+ if(!p.sync)return {}
+ return {preferences:{note:p.note,style:p.style,favorites:[...new Set([...db.plan.flat(),...moves17().flat()])].filter(favorite17)}}
+}
 function notes17(){
  const rows=memory17().map((x,j)=>x.eat||x.pass?row(esc(recipes[j][0]),x.eat+' / '+x.pass):'').join('')
  const fav=[...new Set([...db.plan.flat(),...moves17().flat()])].filter(favorite17)
- return card(fold('Pamięć trenera · 28 dni','<p>Porcje z dziennika / dni z „Nie dziś”. Pominięcie obniża pozycję dania. Brak wpisu niczego nie zmienia.</p>'+(rows||'Jeszcze nie mam danych o daniach.')+'<p>Priorytet w krótkiej sesji · '+(fav.map(esc).join(', ')||'oznacz ćwiczenia gwiazdką')+'</p>'+btn(db.mute17?'Włącz dopasowanie dań':'Wyłącz dopasowanie dań','toggle17(2)','outline')+btn('Wyczyść pominięcia','toggle17(3)','chip')))
+ return card(fold('Pamięć trenera · 28 dni',memoryForm17()+'<p>Porcje z dziennika / dni z „Nie dziś”. Pominięcie obniża pozycję dania. Brak wpisu niczego nie zmienia.</p>'+(rows||'Jeszcze nie mam danych o daniach.')+'<p>Priorytet w krótkiej sesji · '+(fav.map(esc).join(', ')||'oznacz ćwiczenia gwiazdką')+'</p>'+btn(db.mute17?'Włącz dopasowanie dań':'Wyłącz dopasowanie dań','toggle17(2)','outline')+btn('Wyczyść pominięcia','toggle17(3)','chip')))
 }
 function nudge17(){
  const dow=new Date().getDay(),gap=break17()
  const note=dow===6?'Sobota · przed zakupami sprawdź zapasy i koszt przyszłego tygodnia.':dow===0?'Niedziela · sprawdź porcje na kilka dni i zarezerwuj czas na trening.':''
  const msg=d.sets.length?'Masz otwartą sesję. Dokończ ją lub zapisz to, co już zrobione.':rest16()?'':gap>=7?'Minęło '+gap+' dni. Wracamy bez nadrabiania? W Treningu czeka spokojny powrót.':gap>=4&&workout16(day()).startsWith('Plan')?'Od treningu minęły '+gap+' dni. Wybierz dziś choćby wariant 25 min.':''
- return (msg||note?'<div class="today16">'+[msg,note].filter(Boolean).join('<br>')+(note?btn('Zaplanuj kolejny tydzień','next17()','outline'):'')+'</div>':'')
+ const style=prefs17().style
+ const line=msg&&!d.sets.length&&style!=='Kumpelsko i konkretnie'?(style==='Tylko liczby'?'Przerwa · '+gap+' dni':'Jeśli masz czas, zajrzyj do planu po '+gap+' dniach przerwy.'):msg
+ return (line||note?'<div class="today16">'+[line,note].filter(Boolean).join('<br>')+(note?btn('Zaplanuj kolejny tydzień','next17()','outline'):'')+'</div>':'')
 }
 function next17(){tab=2;weekAt(1);document.querySelector?.('#calendar16')?.scrollIntoView?.()}
 
@@ -1291,23 +1310,26 @@ function compare17(i,to){
 }
 function swapPanel17(i,n){
  const options=candidates17(n)
- if(!options.length||d.sets.some(s=>s[0]===n))return ''
- return fold('Oceń zamianę',form('review17(this,'+i+')','<select aria-label="Zamiennik" name=choice>'+options.map((t,j)=>'<option value="'+j+'">'+esc(t)+'</option>').join('')+'</select>','Porównaj z tygodniem')+'<div id="review17-'+i+'" aria-live=polite></div>')
+ if(d.sets.some(s=>s[0]===n))return ''
+ return fold('Oceń zamianę',form('review17(this,'+i+')','<select aria-label="Zamiennik" name=choice>'+options.map((t,j)=>'<option value="'+j+'">'+esc(t)+'</option>').join('')+'</select><label>Lub wpisz inny zamiennik<input name=custom maxlength=80 placeholder="Opcjonalnie"></label>','Porównaj z tygodniem')+'<div id="review17-'+i+'" aria-live=polite></div>')
 }
 function review17(f,i){
- const j=num(f,'choice'),to=candidates17(session17()[i])[j],r=compare17(i,to)
+ const custom=f.elements.custom.value.trim(),j=custom?-1:num(f,'choice'),to=custom||candidates17(session17()[i])[j]
+ if(!to||to===session17()[i])return alert('Wybierz inne ćwiczenie.')
+ const r=compare17(i,to)
+ $('review17-'+i).dataset.choice=to
  $('review17-'+i).innerHTML='<p>'+esc(r.from)+' → '+esc(to)+'</p><p>'+esc(r.info)+'</p><small>Zakładam dzisiejszy trening. Liczę ćwiczenia, bez przeliczania kg między maszynami.</small>'+
  (r.ok?btn('Zamień tylko dziś','replace17('+i+','+j+')','outline'):'')+
  (session?'<p>Płatne API · wyślę do OpenAI przez Supabase obie opcje, ulubione ćwiczenia, bieżącą sesję, plan 7 dni oraz informację o bólu.</p>'+btn('Poproś AI o ocenę','ai17('+i+','+j+')','chip')+'<p id="answer17-'+i+'"></p>':'<small>Po zalogowaniu możesz też poprosić AI o ocenę.</small>')
 }
 function replace17(i,j){
- const p=session17().slice(),to=candidates17(p[i])[j]
+ const p=session17().slice(),to=j===-1?$('review17-'+i).dataset.choice:candidates17(p[i])[j]
  if(!to||!compare17(i,to).ok)return
  p[i]=to;d.order17=p;save();render()
 }
 function context17(i,j){
- const to=candidates17(session17()[i])[j],r=compare17(i,to)
- return {question:'Oceń, czy warto dziś zamienić ćwiczenie przy zajętym sprzęcie, czy tylko zmienić kolejność. Porównaj cały trening i tydzień, wzorce ruchu, powtórzenia i priorytety. Preferencja nie zastępuje dopasowania. Wyjaśnij kompromis po koleżeńsku. Nie zmieniaj planu.',from:r.from,to,today:r.plan,sets:d.sets,nextSixDays:r.future,favorites:db.plan.flat().concat(r.plan,to).filter(favorite17),pain:!!(d.pain||db.log[0]?.pain)}
+ const to=j===-1?$('review17-'+i).dataset.choice:candidates17(session17()[i])[j],r=compare17(i,to)
+ return {...coachContext17(),question:'Oceń, czy warto dziś zamienić ćwiczenie przy zajętym sprzęcie, czy tylko zmienić kolejność. Porównaj cały trening i tydzień, wzorce ruchu, powtórzenia i priorytety. Preferencja nie zastępuje dopasowania. Wyjaśnij kompromis zgodnie z preferencjami użytkownika, domyślnie po koleżeńsku. Nie zmieniaj planu.',from:r.from,to,today:r.plan,sets:d.sets,nextSixDays:r.future,favorites:db.plan.flat().concat(r.plan,to).filter(favorite17),pain:!!(d.pain||db.log[0]?.pain)}
 }
 async function ai17(i,j){
  const el=$('answer17-'+i),data=context17(i,j)
