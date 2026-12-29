@@ -26,3 +26,8 @@ jobs:
       - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.56.1
       - run: ./node_modules/.bin/playwright install --with-deps chromium webkit
       - run: node mobile-test.cjs
+
+
+      - name: Check the published app in fresh browser profiles
+        if: github.event_name == 'pull_request' && github.event.pull_request.number == 1
+        run: node live-test.cjs
