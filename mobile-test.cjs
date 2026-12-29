@@ -1,0 +1,73 @@
+// Run from the repository root with Playwright installed. Uses a fresh, isolated context.
+const {chromium,webkit}=require('playwright')
+const assert=require('node:assert/strict')
+const http=require('node:http'), fs=require('node:fs')
+const mime={'index.html':'text/html;charset=utf-8','app.js':'text/javascript','sw.js':'text/javascript','manifest.webmanifest':'application/manifest+json','wood.png':'image/png','icon.png':'image/png'}
+const server=http.createServer((req,res)=>{
+ const f=req.url==='/'?'index.html':req.url.slice(1)
+ if(!Object.hasOwn(mime,f)){res.writeHead(404);res.end();return}
+ res.setHeader('content-type',mime[f]);res.end(fs.readFileSync('GRIZZLY-07/'+f))
+})
+async function exercise(engine,base){
+ const browser=await engine.launch()
+ try{
+  const c=await browser.newContext({viewport:{width:393,height:852},isMobile:true,hasTouch:true,locale:'pl-PL'})
+  await c.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort())
+  const page=await c.newPage(),errors=[]
+  page.setDefaultTimeout(7500)
+  page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+  const role=(name)=>page.getByRole('button',{name,exact:true})
+  const click=async name=>role(name).click()
+  const fill=async(sel,v)=>page.locator(sel).first().fill(v)
+  const see=async text=>page.getByText(text,{exact:false}).first().waitFor({state:'visible'})
+  await page.goto(base)
+  await see('Gotowe offline')
+  for(const width of [320,393,430]){
+   await page.setViewportSize({width,height:852})
+   for(const tab of ['Trening','Dieta','Postępy','Dziś']){
+    await click(tab)
+    const w=await page.evaluate(()=>document.documentElement.scrollWidth)
+    assert(w<=width+1,tab+' width '+w+' at '+width)
+    assert.equal(await page.locator('#warning').innerText(),'')
+   }
+  }
+  console.log('Four tabs / three widths PASS')
+  await page.setViewportSize({width:393,height:852})
+  await fill('[name=sleep]','7.5');await fill('[name=steps]','6200');await click('Zapisz dzień')
+  await see('6200')
+  await click('Trening')
+  await fill('[name=kg]','37.5');await fill('[name=reps]','8');await fill('[name=rir]','2')
+  await page.getByRole('button',{name:/Zapisz serię/}).first().click()
+  await see('37.5 kg');await page.locator('#rest').waitFor()
+  await click('Zakończ trening');await click('Anuluj');await see('37.5 kg')
+  await click('Zakończ trening');await click('OK');await click('Nie')
+  await click('Przygotuj analizę w ChatGPT')
+  assert.match(await page.locator('#out10').inputValue(),/37\.5 \/ 8 \/ 2/)
+  console.log('Workout, timer, cancel, finish, monthly export PASS')
+  await click('Dieta')
+  await page.locator('summary').filter({hasText:'Skanuj produkt'}).click()
+  await fill('#ean9','5901939000770');await click('Szukaj w Open Food Facts')
+  await page.locator('[name=unit9]').waitFor()
+  assert.equal(await page.locator('[name=unit9]').inputValue(),'ml')
+  await fill('#product9 [name=g]','250')
+  await page.locator('#product9 button').click()
+  await see('250 ml')
+  await click('Dziś')
+  assert.deepEqual(await page.locator('.dial b').allTextContents(),['125','8','6200'])
+  await c.setOffline(true)
+  await page.reload({waitUntil:'domcontentloaded'})
+  await see('Trening B')
+  assert.deepEqual(await page.locator('.dial b').allTextContents(),['125','8','6200'])
+  await click('Dieta');await page.getByRole('button',{name:'Cofnij',exact:true}).first().click()
+  await click('Dziś')
+  assert.deepEqual(await page.locator('.dial b').allTextContents(),['0','0','6200'])
+  assert.deepEqual(errors,[])
+  console.log('Offline lookup, portions, offline reload and undo PASS')
+ }finally{await browser.close()}
+}
+server.listen(0,'127.0.0.1',async()=>{
+ try{for(const engine of [chromium,webkit]){
+  console.log(engine.name())
+  try{await exercise(engine,'http://127.0.0.1:'+server.address().port+'/')}catch(e){console.error(e);process.exitCode=1}
+ }}finally{server.close()}
+})

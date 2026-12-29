@@ -11,3 +11,18 @@ jobs:
         with:
           node-version: 24
       - run: npm test
+
+  mobile:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.56.1
+      - run: ./node_modules/.bin/playwright install --with-deps chromium webkit
+      - run: node mobile-test.cjs
