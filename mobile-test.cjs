@@ -247,7 +247,7 @@ async function exercise(engine,base){
   await see('Pozostałe porcje · 21')
   await click('Postępy')
   await see('Wyniki ćwiczeń')
-  await page.locator('summary').filter({hasText:'Wiosłowanie siedząc'}).first().click()
+  await page.locator('section').filter({has:page.locator('#perf16')}).locator('summary').filter({hasText:'Wiosłowanie siedząc'}).first().click()
   await see('Rekord · 37.5 kg × 8')
   await fill('[name=weight]','79.5')
   await click('Zapisz pomiar')
