@@ -2,6 +2,16 @@
 
 I built GRIZZLY to keep my workouts and meals in one place on my phone. I can log sets in the gym without a connection, track what I ate and compare two months without moving everything into a spreadsheet. The interface is in Polish.
 
+## Checking my weekly sets in 0.18
+
+I open **Postępy → Serie według partii** to compare the last seven days with the seven before them. The third column shows what I have left today and over the next six days. An unfinished set entry counts as soon as I save it. Finishing the session moves it into history without counting it again.
+
+I count every logged set with positive reps. The journal doesn't yet distinguish warm-ups from working sets. Each exercise has one primary group. Assisting groups have their own breakdown. **Przypisz partie do ćwiczeń** lets me correct a tag for that exercise across the journal. Unknown exercises stay in the total.
+
+When I compare a replacement, I assume I'm training today. The preview shows the change in planned sets for the affected primary groups. A paid review also receives recorded and projected counts. The model doesn't edit the routine.
+
+If a local write fails, keep the page open. Use **Pobierz JSON** to save a copy and **Ponów zapis** to retry. Don't reload until the entries are safe.
+
 ## What I added in 0.17
 
 When a machine is taken, I tap **Zajęte → na koniec** and move on. **Mam mniej czasu** keeps exercises I've already started and gives starred ones priority. The estimate includes a five-minute warm-up. It uses up to six past sessions when available. It can go over the selected time if I've already started several exercises.
