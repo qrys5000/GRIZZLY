@@ -25,3 +25,20 @@ let b=start();r('qty(1,2)');b('qty(1,1)');assert(reload&&start()('db.qty[1]===2'
  assert(ui('weightChart12("2000-02").includes("polyline")&&!weightChart12("2000-02").includes("NaN")'))
  console.log('Wilderness views PASS')
 }
+
+
+{
+ const ui=start()
+ const snapshot={...store}
+ const record=(sleep,steps)=>ui('checkin({elements:{sleep:{value:"'+sleep+'"},steps:{value:"'+steps+'"}},feel:{selectedIndex:1},pain:{checked:false}})')
+ record('',6200)
+ assert(ui('d.sleep===null&&d.steps===6200&&report7().sleep===null&&stats().includes("6200 kroków")'))
+ assert(start()('d.sleep===null&&d.steps===6200'))
+ record(7.5,'')
+ assert(ui('d.steps===null&&report7().sleep===7.5&&!stats().includes("null kroków")'))
+ assert.equal(ui('month10(day().slice(0,7)).rows[5][1]'),'—')
+ record(0,0)
+ assert(ui('month10(day().slice(0,7)).sleep.startsWith("0 (1")&&report7().sleep===0&&d.steps===0'))
+ store=snapshot
+ console.log('Partial check-ins PASS')
+}

@@ -1,4 +1,4 @@
-const cacheName='grizzly-012-v1'
+const cacheName='grizzly-012-v2'
 const files=['./','./index.html','./app.js','./manifest.webmanifest','./icon.png','./wood.png']
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
@@ -18,11 +18,10 @@ self.addEventListener('install',event=>{
 })
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
  await self.clients.claim()
- for(const key of await caches.keys())if(["grizzly-011-v2","grizzly-011-v1","grizzly-010-v1","grizzly-09-v1","grizzly-07-v2","grizzly-07-v3","grizzly-08-v1"].includes(key)||/^grizzly-0[457]-v1$/.test(key))await caches.delete(key)
+ for(const key of await caches.keys())if(["grizzly-012-v1","grizzly-011-v2","grizzly-011-v1","grizzly-010-v1","grizzly-09-v1","grizzly-07-v2","grizzly-07-v3","grizzly-08-v1"].includes(key)||/^grizzly-0[457]-v1$/.test(key))await caches.delete(key)
 })()))
 self.addEventListener('fetch',event=>{
  const req=event.request,u=new URL(req.url)
  if(req.method!=='GET'||u.origin!==location.origin||!files.includes('.'+u.pathname))return
  event.respondWith(caches.open(cacheName).then(async cache=>(await cache.match(req,{ignoreSearch:true}))||fetch(req)))
 })
-

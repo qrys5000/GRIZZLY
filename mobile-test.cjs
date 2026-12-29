@@ -3,7 +3,9 @@ const {chromium,webkit}=require('playwright')
 const assert=require('node:assert/strict')
 const http=require('node:http'), fs=require('node:fs')
 const mime={'index.html':'text/html;charset=utf-8','app.js':'text/javascript','sw.js':'text/javascript','manifest.webmanifest':'application/manifest+json','wood.png':'image/png','icon.png':'image/png'}
+let unreachable=false
 const server=http.createServer((req,res)=>{
+ if(unreachable)return req.socket.destroy()
  const f=req.url==='/'?'index.html':req.url.slice(1)
  if(!Object.hasOwn(mime,f)){res.writeHead(404);res.end();return}
  res.setHeader('content-type',mime[f]);res.end(fs.readFileSync('GRIZZLY-07/'+f))
@@ -33,7 +35,11 @@ async function exercise(engine,base){
   }
   console.log('Four tabs / three widths PASS')
   await page.setViewportSize({width:393,height:852})
-  await fill('[name=sleep]','7.5');await fill('[name=steps]','6200');await click('Zapisz dzień')
+  await fill('[name=steps]','6200');await click('Zapisz dzień')
+  await page.reload()
+  assert.equal(await page.locator('[name=sleep]').inputValue(),'')
+  assert.equal(await page.locator('[name=steps]').inputValue(),'6200')
+  await fill('[name=sleep]','7.5');await click('Zapisz dzień')
   await see('6200')
   await click('Trening')
   await fill('[name=kg]','37.5');await fill('[name=reps]','8');await fill('[name=rir]','2')
@@ -54,7 +60,9 @@ async function exercise(engine,base){
   await see('250 ml')
   await click('Dziś')
   assert.deepEqual(await page.locator('.dial b').allTextContents(),['125','8','6200'])
-  await c.setOffline(true)
+  await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
+  unreachable=true
+  if(engine===chromium)await c.setOffline(true)
   await page.reload({waitUntil:'domcontentloaded'})
   await see('Trening B')
   assert.deepEqual(await page.locator('.dial b').allTextContents(),['125','8','6200'])
@@ -63,7 +71,7 @@ async function exercise(engine,base){
   assert.deepEqual(await page.locator('.dial b').allTextContents(),['0','0','6200'])
   assert.deepEqual(errors,[])
   console.log('Offline lookup, portions, offline reload and undo PASS')
- }finally{await browser.close()}
+ }finally{unreachable=false;await browser.close()}
 }
 server.listen(0,'127.0.0.1',async()=>{
  try{for(const engine of [chromium,webkit]){
