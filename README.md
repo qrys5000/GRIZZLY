@@ -10,13 +10,15 @@ Open **Dziś** and expand the plan above the progress rings. Set your own target
 
 **Postępy** shows your history and lets you export a JSON backup or prepare a report to paste into ChatGPT. Review the report before sharing it.
 
+If a workout runs past midnight, the unfinished sets appear on the home screen. Save them to history under the original date.
+
 ## Where the data lives
 
 The device journal is visible to anyone using that browser profile. Signing in opens a separate local journal for that Supabase account. Reloading returns to the device journal. Always check the name at the top before entering data.
 
 - Export a backup before updating or switching addresses. A preview URL has its own storage.
 - If you already have a cloud backup, sign in and choose **Pobierz** before editing on another device. Use **Wyślij** to upload changes. Sync is manual and replaces a whole journal.
-- To move local entries to an account, export them first, sign in and restore the file. Back up the destination journal first. Imports replace existing entries.
+- To move local entries to an account, export them first, sign in and restore the file. Back up the destination journal first. Imports replace existing entries. Check the counts before confirming. To undo the last import or cloud download, open **Postępy** and choose **Odzyskaj poprzedni dziennik**. Each profile keeps one previous copy on this device.
 - Local data and JSON exports are unencrypted. Keep backups private and use separate browser profiles on shared devices.
 
 ## Running locally
@@ -27,7 +29,7 @@ Run `npm test` with Node 24. The tests use mock cloud services and need no extra
 
 ## Deployment
 
-Deploy only the contents of `GRIZZLY-07` to Netlify. Keep the main URL stable. When changing the offline cache, update `sw.js`, the test copy in `sw07.js` and the version check in `aktualizacja.html`. If an old install gets stuck, open that page on the same origin. Clearing site data can erase local entries.
+Deploy only the contents of `GRIZZLY-07` to Netlify. Keep the main URL stable. When changing the offline cache, update `sw.js`, the test copy in `sw07.js` and the version check in `aktualizacja.html`. On recent versions, open that page on the same origin to check for updates. Version 0.4 may intercept the Netlify login callback. Export your journal before moving to a fresh browser profile or deployment URL. Clearing site data can erase local entries.
 
 The Supabase schema lives in `setup07.sql`. The public configuration in `app.js` points to the existing project. Deploy `grizzly-coach.ts` separately. Keep `GRIZZLY_USER_ID` and `OPENAI_API_KEY` in Supabase secrets. The optional owner-only coach sends a question and a training summary to OpenAI through Supabase and can incur API charges.
 

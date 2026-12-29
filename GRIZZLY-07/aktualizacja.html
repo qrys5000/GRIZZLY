@@ -1,7 +1,7 @@
 <!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Aktualizacja GRIZZLY</title>
 <style>body{background:#f6f3e9;color:#203d31;font:17px/1.5 system-ui;margin:12vh auto;padding:24px;max-width:440px}button,a{display:block;font:inherit;background:#203d31;color:white;border:0;border-radius:14px;padding:14px;width:100%;box-sizing:border-box;text-align:center;margin:14px 0}button:disabled{opacity:.55}a{background:none;color:#203d31}</style>
-<b>GRIZZLY · 0.13</b><h1>Aktualizacja aplikacji</h1>
+<b>GRIZZLY · 0.14</b><h1>Aktualizacja aplikacji</h1>
 <p>Zapisz rozpoczęte wpisy. Aktualizacja pobiera pliki aplikacji i zachowuje lokalny dziennik. Po powrocie może być konieczne ponowne logowanie.</p>
 <button id="install">Pobierz aktualizację</button><p role="status" id="progress"></p><a href="./">Wróć do GRIZZLY</a>
 <script>
@@ -15,12 +15,12 @@ action.onclick=async()=>{
   await new Promise((ok,fail)=>{
    const stop=setTimeout(()=>{clearInterval(check);fail()},45000)
    const check=setInterval(async()=>{
-    if(!reg.installing&&reg.active?.state==='activated'&&await caches.has('grizzly-013-v1')&&await caches.match('./app.js',{cacheName:'grizzly-013-v1'})){
+    if(!reg.installing&&reg.active?.state==='activated'&&await caches.has('grizzly-014-v1')&&await caches.match('./app.js',{cacheName:'grizzly-014-v1'})){
      clearTimeout(stop);clearInterval(check);ok()
     }
    },300)
   })
-  msg.textContent='Wersja 0.13 gotowa. Wróć do aplikacji.'
+  msg.textContent='Wersja 0.14 gotowa. Wróć do aplikacji.'
  }catch{msg.textContent='Nie udało się potwierdzić aktualizacji. Sprawdź połączenie i spróbuj ponownie. Nie usuwaj danych.';action.disabled=false}
 }
 </script></html>
