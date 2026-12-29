@@ -18,7 +18,7 @@ const r=global.check15
  assert.equal(r('coach15("X").reps'),8)
  r('d.sets=[];db.goals[0]=1')
  assert.equal(r('menu15().length'),0)
- r('db.goals[0]=2600;db.skipRecipes=[1,2,3];qty(0,2)')
+ r('db.goals[0]=2600;db.skipRecipes=recipes.map((_,j)=>j).slice(1);qty(0,2)')
  assert.equal(r('menu15()[0].j'),0)
  assert.match(r('budget15(needs())'),/Uzupełnij ceny/)
  r('db.prices=[10,20,10];weekAt(1);qty(0,3);ask=async()=>false')
