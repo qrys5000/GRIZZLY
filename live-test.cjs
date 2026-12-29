@@ -8,7 +8,13 @@ async function check(engine){
   const page=await ctx.newPage()
   page.on('pageerror',err=>console.error(err.message))
   page.on('response',res=>{if(res.url().startsWith(url))console.log(engine.name(),res.status(),new URL(res.url()).pathname)})
-  await page.goto(url,{waitUntil:'domcontentloaded'})
+  const response=await page.goto(url,{waitUntil:'domcontentloaded'})
+  if(response.status()===401){
+   await page.waitForURL(u=>u.origin==='https://app.netlify.com'&&u.pathname==='/edge-access'&&u.searchParams.get('domain')===new URL(url).hostname,{waitUntil:'commit',timeout:15000})
+   console.log(engine.name(),'Netlify team protection confirmed. Signed-in production checks skipped.')
+   return
+  }
+  assert.equal(response.status(),200)
   console.log(engine.name(),await page.title())
   await page.getByText('Gotowe offline',{exact:true}).waitFor({timeout:20000})
   await page.getByRole('button',{name:'Postępy',exact:true}).click()

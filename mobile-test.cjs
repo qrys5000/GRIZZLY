@@ -3,16 +3,40 @@ const {chromium,webkit}=require('playwright')
 const assert=require('node:assert/strict')
 const http=require('node:http'), fs=require('node:fs')
 const mime={'aktualizacja.html':'text/html;charset=utf-8','index.html':'text/html;charset=utf-8','app.js':'text/javascript','sw.js':'text/javascript','manifest.webmanifest':'application/manifest+json','wood.png':'image/png','icon.png':'image/png'}
+let legacy=false
 let unreachable=false
 const server=http.createServer((req,res)=>{
  if(unreachable)return req.socket.destroy()
  const f=req.url==='/'?'index.html':req.url.slice(1)
  if(!Object.hasOwn(mime,f)){res.writeHead(404);res.end();return}
- res.setHeader('content-type',mime[f]);res.end(fs.readFileSync('GRIZZLY-07/'+f))
+ res.setHeader('content-type',mime[f])
+ if(legacy&&f==='sw.js')return res.end(fs.readFileSync('legacy-worker.fixture.js'))
+ if(legacy&&f==='index.html')return res.end('<title>Legacy</title><script>navigator.serviceWorker.register("./sw.js")</script>')
+ res.end(fs.readFileSync('GRIZZLY-07/'+f))
 })
 async function exercise(engine,base){
  const browser=await engine.launch()
  try{
+  const upgrade=await browser.newContext()
+  try{
+   legacy=true
+   const old=await upgrade.newPage()
+   old.setDefaultTimeout(15000)
+   await old.goto(base)
+   await old.waitForFunction(()=>!!navigator.serviceWorker.controller)
+   await old.evaluate(()=>localStorage.setItem('grizzly-v1',JSON.stringify({
+    days:{},plan:[['Legacy A'],['Legacy B']],next:0,log:[],goals:[2100,110,7200],
+    food:Array.from({length:8},(_,i)=>['Food '+i,1,1,0])
+   })))
+   legacy=false
+   await old.evaluate(async()=>{const r=await navigator.serviceWorker.ready;await r.update()})
+   await old.waitForFunction(async()=>!(await caches.has('grizzly-04-v1'))&&await caches.has('grizzly-013-v1'))
+   await old.reload()
+   assert.equal(await old.locator('[name=walking]').inputValue(),'7200')
+   await old.getByRole('button',{name:'Trening',exact:true}).click()
+   await old.getByText('Legacy A',{exact:true}).first().waitFor()
+   console.log('Legacy cache upgrade with existing journal PASS')
+  }finally{legacy=false;await upgrade.close()}
   const c=await browser.newContext({viewport:{width:393,height:852},isMobile:true,hasTouch:true,locale:'pl-PL'})
   await c.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort())
   const page=await c.newPage(),errors=[]
