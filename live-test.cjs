@@ -23,7 +23,7 @@ async function check(engine){
   assert.match(version,/GRIZZLY 0\.16/)
   await page.goto(url+'aktualizacja.html',{waitUntil:'domcontentloaded'})
   await page.getByRole('button',{name:'Pobierz aktualizację'}).click({timeout:5000})
-  await page.getByText('Wersja 0.19 gotowa',{exact:false}).waitFor({timeout:20000})
+  await page.getByText('Wersja 0.20 gotowa',{exact:false}).waitFor({timeout:20000})
   await page.getByRole('link',{name:'Wróć do GRIZZLY'}).click()
   await page.getByText('Na start · ustaw cele i treningi').waitFor({timeout:5000})
   console.log(engine.name(),'Live install and update PASS')

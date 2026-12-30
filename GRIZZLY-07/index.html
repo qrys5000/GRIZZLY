@@ -120,6 +120,40 @@ form:has(.warm19 input:checked){padding:10px;background:var(--soft);border-radiu
 .dark17 .grid16 button[aria-pressed=true]{outline-color:var(--p)}
 .dark17 .goal9{border-color:var(--g)}
 .dark17 .totals div{background:var(--soft)}
+.quick20{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 16px}
+.quick20 button{display:flex;align-items:center;text-align:left;gap:10px;padding:13px 10px;margin:0;border:1px solid var(--line);background:var(--soft)}
+.quick20 svg{width:24px;flex:none;color:var(--g)}
+.quick20 span{font-size:15px;line-height:1.28}
+.quick20 small{display:block;font-weight:500;font-size:12px;margin-top:3px}
+#quickFood20 select{flex:1}
+#starFood20{flex:none;font-size:22px;line-height:1}
+#starFood20[aria-pressed=true]{color:var(--p)}
+#quickFood20 button:disabled{opacity:.55}
+#quickFood20 .chip,.preset20 button{padding:7px 4px;min-height:44px}
+#shortcutsFood20{display:flex;gap:5px;flex-wrap:wrap}
+#shortcutsFood20 button{margin:2px 0}
+.preset20{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px}
+.preset20 button{font-size:14px}
+.preset20 [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.controls20{display:grid;gap:8px}
+.number20{display:grid;grid-template-columns:1fr 48px 48px;align-items:end;gap:7px}
+.number20 button{font-size:22px;padding:0;min-height:49px;line-height:1}
+.number20 input{font-size:18px;font-weight:750;height:49px}
+.effort20{display:grid;grid-template-columns:55px 1fr;gap:9px;align-items:end}
+.effort20 .preset20{gap:4px}
+.effort20 input{height:44px;text-align:center;padding:5px}
+.effort20 button{padding:0}
+form:has(.warm19 input:checked) .effort20{display:none}
+.copy20{font-size:14px;text-align:left;background:none;color:var(--g);border:1px solid var(--line);margin:0}
+.editRow20{display:flex;gap:4px}
+.editRow20 button{padding:6px}
+.edit20{background:var(--paper);color:var(--ink);padding:22px;width:min(92vw,410px);border:1px solid var(--line);border-radius:22px}
+#flash20{position:fixed;z-index:11;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:12px 18px;font-size:14px;font-weight:700;width:max-content;max-width:90%;border-radius:18px;pointer-events:none;box-shadow:0 6px 24px #101c1720}
+:where(input,textarea,select,button,summary,a):focus-visible{outline:3px solid var(--p);outline-offset:3px}
+main :is(h2,form,details,[id]){scroll-margin-top:15px}
+button:active{opacity:.8}
+input[type=time]{width:100%;display:block}
+@media(max-width:355px){.quick20 button{gap:7px;padding:10px 7px}.quick20 svg{width:19px}.quick20 small{font-size:11px}}
 </style><link rel=manifest href="./manifest.webmanifest"><meta name=apple-mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-title content=GRIZZLY><link rel=apple-touch-icon href="./icon.png">
-<body><header><svg width=35 height=35 viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M7 15C0 7 9 2 14 8Q20 5 26 8C32 2 40 8 33 15L34 23 25 33Q20 37 15 33L6 23Z"/><path d="M11 16l5 2m13-2-5 2M17 25h6l-3 3zM20 28v3"/></svg> GRIZZLY <small id="date"></small></header><small id="mode" style="color:var(--c)">Uruchamianie…</small><output id="warning"></output><div id="profile11"></div><main id="app"><h1>Twój dziennik</h1><section>Jeśli ten ekran pozostaje widoczny, otwórz adres GRIZZLY bezpośrednio w Safari, włącz JavaScript i odśwież stronę.</section></main><nav id="nav"></nav><button hidden id="rest" ></button>
+<body><output hidden id="flash20" role="status" aria-live="polite"></output><header><svg width=35 height=35 viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M7 15C0 7 9 2 14 8Q20 5 26 8C32 2 40 8 33 15L34 23 25 33Q20 37 15 33L6 23Z"/><path d="M11 16l5 2m13-2-5 2M17 25h6l-3 3zM20 28v3"/></svg> GRIZZLY <small id="date"></small></header><small id="mode" style="color:var(--c)">Uruchamianie…</small><output id="warning"></output><div id="profile11"></div><main id="app"><h1>Twój dziennik</h1><section>Jeśli ten ekran pozostaje widoczny, otwórz adres GRIZZLY bezpośrednio w Safari, włącz JavaScript i odśwież stronę.</section></main><nav id="nav"></nav><button hidden id="rest" ></button>
 <script src="./app.js"></script></body></html>
