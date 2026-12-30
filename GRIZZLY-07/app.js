@@ -1739,20 +1739,30 @@ function correct20(f,j){
  save();render();flash20('Seria poprawiona')
 }
 
+function choices20(){
+ const pending=slots16(day()).filter(x=>!x.batch).map(x=>x.j)
+ const eaten=new Set(d.meals.filter(m=>m[5]).map(m=>m[7]))
+ const list=menu15().map(x=>({...x,today:pending.includes(x.j)}))
+ const priority=x=>x.today?pending.indexOf(x.j):pending.length+(eaten.has(x.j)?2:0)+(x.missing.length?1:0)
+ return list.sort((a,b)=>priority(a)-priority(b))
+}
 function guidance20(){
- const slot=slot20(day())
- const today=slots16(day()).find(x=>!x.batch)
- const left=db.goals[0]-sum(2),protein=Math.max(0,db.goals[1]-sum(3))
- const chosen=today&&macros16(today.j)[0]<=left?today.j:menu15()[0]?.j
- const timing=slot?'<p>'+esc(slot.error||('Trening dziś · '+slot.display))+'</p>'+btn('Sprawdź godziny treningu','quick20(4)','chip'):''
- const meal=chosen==null?'<p>Wśród wybranych przepisów nie ma pełnej porcji w pozostałym limicie. Możesz wpisać własną porcję.</p>':mealTip20(chosen,today?.j===chosen,protein)
+ const slot=slot20(day()),[first,...rest]=choices20()
+ const protein=Math.max(0,db.goals[1]-sum(3))
+ const option=x=>mealTip20(x.j,x.today,protein)
+ const alternatives=rest.length?fold('Inne propozycje ('+Math.min(rest.length,3)+')','<p>Podgląd nie zmienia planu. Zapis dodaje jedną porcję do dziennika.</p>'+rest.slice(0,3).map(x=>fold(esc(x.name)+' · '+x.energy+' kcal',option(x))).join('')):''
+ const timing=slot?'<p>'+esc(slot.error||('Trening dziś · '+slot.display))+'</p>'+btn('Sprawdź godziny treningu','upcoming20()','chip'):''
+ const meal=first?option(first)+alternatives:'<p>Żadna pełna porcja z wybranych przepisów nie mieści się w pozostałym limicie.</p>'+btn('Wpisz własną porcję','quick20(0)','outline')
  return '<div class="today16"><small>NA DZIŚ</small>'+timing+meal+'</div>'
 }
 function mealTip20(j,planned,protein){
  const [k,p]=macros16(j),missing=recipes[j][1].filter(([i,g])=>stock17(idx(i),day())<g)
- return '<h2>'+esc(recipes[j][0])+'</h2><p>'+(planned?'Z Twojego planu':'Propozycja')+' · '+k+' kcal · '+fmt(p)+' g białka</p>'+
+ return '<h2>'+esc(recipes[j][0])+'</h2><p>'+(planned?'Z Twojego planu':'Propozycja')+' · '+Math.round(k)+' kcal · '+fmt(p)+' g białka</p>'+
  '<small>'+(missing.length?'Brakuje składników · '+missing.length:'Masz składniki')+' · '+(protein>0?'Do celu białka po porcji: '+fmt(Math.max(0,protein-p))+' g':'Cel białka osiągnięty')+'</small>'+
- fold('Przepis i składniki',recipes[j][1].map(([i,g])=>row(esc(db.food[idx(i)][0]),g+' g')).join('')+'<p>'+esc(recipes[j][2])+'</p>')+
+ fold('Przepis i składniki',recipes[j][1].map(([i,g])=>{
+  const id=idx(i),lack=fmt(Math.max(0,g-stock17(id,day())))
+  return row('<span>'+esc(db.food[id][0])+(lack?'<small> · brakuje '+lack+' g</small>':'')+'</span>',g+' g')
+ }).join('')+'<p>'+esc(recipes[j][2])+'</p>')+
  btn('Zapisz tę porcję','portion('+j+')','outline')
 }
 

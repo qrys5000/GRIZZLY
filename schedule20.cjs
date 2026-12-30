@@ -3,7 +3,6 @@ process.env.TZ='Europe/Warsaw'
 eval(fs.readFileSync('test07.cjs','utf8').split(';(async')[0]+';global.make20=start;global.date20=s=>clock=Date.parse(s)')
 global.date20('2027-01-04T10:00:00+01:00')
 const t=global.make20()
-if(!t('typeof timedCalendar20==="function"'))t(fs.readFileSync('schedule20.js','utf8'))
 ;(async()=>{
  t('weekAt(1);const days20=dates16(db.week),first20=days20.find(k=>workout16(k).startsWith("Plan ")),next20=days20.filter(k=>workout16(k).startsWith("Plan "))[1];const f20={elements:{windowsText:{value:first20+" 17:00 18:00"}}}')
  assert(t('validWindows20(undefined)&&validWindows20({})&&schedule20().includes("Godziny treningów")'))
