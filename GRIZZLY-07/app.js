@@ -54,7 +54,7 @@ function home(){
  const unit=[' kcal',' g',''][i],goal=db.goals[i],pct=Math.min(100,v/goal*100)
  return '<div><div class="dial" style="--pct:'+pct+'%"><b>'+v+'</b></div><b>'+['Energia','Białko','Kroki'][i]+'</b><small>z '+goal+unit+'</small></div>'
  }).join('')
- return pending14()+setup13()+'<div class="rings">'+rings+'</div>'+hero16(plan)+nudge17()+shortcuts20()+
+ return pending14()+setup13()+'<div class="rings">'+rings+'</div>'+hero16(plan)+nudge17()+shortcuts20()+weekLink20()+
  guidance20()+'<p class="last">Ostatni trening · '+(db.log.length?esc(db.log[0].date):'brak wpisu')+'</p>'+
 card('<h2 id="check20">Jak się czujesz?</h2>'+fold('Wklej dane ze Skrótów iOS','<p>Data, czas snu i kroki z dzisiaj. Przykład formatu</p><label>'+day()+';07:30;6200<input id=health9 autocomplete=off></label>'+btn('Uzupełnij pola','health9()')+'<p role=status id=healthStatus9></p>')+form('checkin(this)',row(field('Sen · godz.','sleep',d.sleep,'any',false),field('Kroki','steps',d.steps,1,false))+preset20('sleep',[6,7,7.5,8],' h')+'<label>Energia<select name=feel>'+['Dobra','Średnia','Niska'].map((t,i)=>'<option '+(d.feel===i?'selected':'')+'>'+t+'</option>').join('')+'</select></label><label><input style="width:auto" type=checkbox name=pain '+(d.pain?'checked':'')+'> Ból lub niestabilność</label>','Zapisz dzień')+'<p>'+advice()+'</p>')+
 card(fold('Cardio i spacer'+(d.cardio?' · '+d.cardio+' min':''),form('cardio16(this)',field('Łączny czas dziś · min','minutes',d.cardio??'',1)+preset20('minutes',[10,20,30,45],' min'),'Zapisz aktywność')))+btn(db.dark17?'☀ Jasny motyw':'☾ Ciemny motyw','toggle17(1)','outline')+card(fold('Cele dzienne',form('targets(this)',field('kcal','k',g[0])+field('Białko · g','p',g[1])+field('Kroki','s',g[2]),'Zmień cele')))}
@@ -177,10 +177,10 @@ let a=days.map(x=>x[1][k]).filter(Number.isFinite).slice(-14)
 if(!a.length)return '<p>'+name+' · brak danych</p>'
 let min=Math.min(...a),max=Math.max(...a),delta=fmt(a[a.length-1]-a[0])
 return row('<b>'+name+' · '+a[a.length-1]+' '+u+'</b>','<small>'+(a.length>1?'Zmiana '+(delta>0?'+':'')+delta+' '+u:'Pierwszy pomiar')+'</small>')+'<div style="display:flex;align-items:end;gap:4px;height:53px;margin:6px 0 18px">'+a.map(v=>'<span style="flex:1;max-width:23px;border-radius:4px;background:var(--c);height:'+(10+40*(v-min)/(max-min||1))+'px"></span>').join('')+'</div>'}).join('')+'<small>Do 14 wpisów, od najstarszego. Zmiana od pierwszego widocznego pomiaru.</small>')}
-const commands={quick20,editSet20,pickFood20,amountFood20,starFood20,clearTag18,retry18,toggle17,next17,adjust17,star17,mode17,dismiss17,replace17,ai17,export16,inspectDay16,pin16,copyWeek16,repeat16,focusGo16,focusNext16,generate16,swap16,clear16,fill15,other15,recover14,resume14,fromDevice14,draft10,copy10,health9,lookup9,draft8,copy8,login7,logout7,push7,pull7,analyze7,updateApp,weekAt,showList,pauseFor,go,change,finish,undo,stock,backup,buy,qty,portion,removeSet:removeWork19,removeWarm19}
+const commands={editMeal20,upcoming20,quick20,editSet20,pickFood20,amountFood20,starFood20,clearTag18,retry18,toggle17,next17,adjust17,star17,mode17,dismiss17,replace17,ai17,export16,inspectDay16,pin16,copyWeek16,repeat16,focusGo16,focusNext16,generate16,swap16,clear16,fill15,other15,recover14,resume14,fromDevice14,draft10,copy10,health9,lookup9,draft8,copy8,login7,logout7,push7,pull7,analyze7,updateApp,weekAt,showList,pauseFor,go,change,finish,undo,stock,backup,buy,qty,portion,removeSet:removeWork19,removeWarm19}
 document.addEventListener('input',e=>{inputFood20(e.target);remember20(e.target.form);paint20(e.target.form)})
 document.addEventListener('click',e=>{const ctrl=e.target.closest('[data-input20],[data-copy20]');if(ctrl){if(fresh()&&!dirty18)useInput20(ctrl);return}let b=e.target.closest('[data-action]');if(!b)return;if(b.dataset.action==='backup()')return backup();if(dirty18&&b.dataset.action!=='retry18()')return warn18();if(!fresh())return;let [,k,args]=b.dataset.action.match(/^(\w+)\(([-\d,]*)\)$/);commands[k](...(args?args.split(',').map(Number):[]))})
-document.addEventListener('submit',e=>{e.preventDefault();if(dirty18)return warn18();if(!fresh())return;let f=e.target;let [,k,i]=f.dataset.send.match(/^(\w+)\(this,?(\d*)\)$/);({correct20,submitFood20,preview20,classify18,remember17,review17,block17,expirySave17,pick16,cardio16,settings15,foodPrefs15,costs15,configure13,saveProduct9,measure,targets,checkin,setEntry,eat,addfood})[k](f,+i)})
+document.addEventListener('submit',e=>{e.preventDefault();if(dirty18)return warn18();if(!fresh())return;let f=e.target;let [,k,i]=f.dataset.send.match(/^(\w+)\(this,?(\d*)\)$/);({saveMeal20,correct20,submitFood20,preview20,classify18,remember17,review17,block17,expirySave17,pick16,cardio16,settings15,foodPrefs15,costs15,configure13,saveProduct9,measure,targets,checkin,setEntry,eat,addfood})[k](f,+i)})
 document.addEventListener('change',e=>{remember20(e.target.form);if(e.target.name==='warm'&&e.target.form)return setMode19(e.target.form);if(['photo9','gallery9'].includes(e.target.id))photo9(e.target);else if(e.target.type==='file')restore(e.target)})
 $('rest').onclick=()=>{if(!fresh())return;delete d.restEnd;until=0;$('rest').hidden=true;save()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()})
@@ -930,7 +930,7 @@ function recent16(){
 }
 function meals16(){
  const recent=recent16()
- return card('<h2 id="log16">Dzisiaj</h2>'+(groups16(d.meals).map(g=>row(mealLabel16(g),btn('Cofnij','undo('+g.i+')','chip'))).join('<hr>')||'<small>Brak wpisów</small>')+
+ return card('<h2 id="log16">Dzisiaj</h2>'+(groups16(d.meals).map(g=>row(mealLabel16(g),'<div class="editRow20">'+(g.recipe===null?btn('Porcja','editMeal20('+g.i+')','chip'):'')+btn('Cofnij','undo('+g.i+')','chip')+'</div>')).join('<hr>')||'<small>Brak wpisów</small>')+
  (recent.length?fold('Powtórz ostatni posiłek','<small>Produkty dodaję w tej samej ilości, bez zmiany zapasów. Przy przepisach pytam o lodówkę.</small>'+recent.map((g,i)=>row(mealLabel16(g),btn('Powtórz','repeat16('+i+')','chip'))).join('<hr>')):''))
 }
 function repeat16(i){
@@ -1619,6 +1619,7 @@ function restoreDrafts20(){
  if(draftScope20!==key+'|'+profileEpoch+'|'+day()){
   draftScope20=key+'|'+profileEpoch+'|'+day();drafts20.clear()
  }
+ resumeFood20()
  for(const f of document.querySelectorAll?.('form[data-send]')||[]){
   const id=draftKey20(f),values=drafts20.get(id)
   if(!values)continue
@@ -1734,7 +1735,7 @@ function correct20(f,j){
  const s=d.sets[j],kg=num(f,'kg'),reps=num(f,'reps'),rir=num(f,'rir')
  if(!s||!Number.isFinite(kg)||kg<0||!Number.isSafeInteger(reps)||reps<1||!Number.isInteger(rir)||rir<0||rir>10)return alert('Sprawdź ciężar, powtórzenia i RIR (0–10).')
  d.sets[j]=[s[0],kg,reps,rir]
- f.closest?.('dialog')?.close()
+ closeEditor20(f)
  save();render();flash20('Seria poprawiona')
 }
 
@@ -1838,7 +1839,7 @@ function inputFood20(target){
   foodSelect20(e).innerHTML=optionsFood20(matches,matches.includes(current)?current:matches[0])
   if(foodSelect20(e).value!==String(current))e.stock.checked=false
  }else if(target===foodSelect20(e))e.stock.checked=false
- refreshFood20(f)
+ refreshFood20(f);foodDraft20()
 }
 function pickFood20(i){
  if(!db.food[i])return
@@ -1847,12 +1848,12 @@ function pickFood20(i){
  foodSelect20(e).innerHTML=optionsFood20(matchesFood20(''),i)
  e.stock.checked=false
  e.grams.value=recentFood20().get(i)??100
- refreshFood20(f)
+ refreshFood20(f);foodDraft20()
 }
 function amountFood20(value,relative){
  const f=$('quickFood20')
  f.elements.grams.value=relative?Math.min(10000,Math.max(1,fmt((num(f,'grams')||0)+value))):value
- refreshFood20(f)
+ refreshFood20(f);foodDraft20()
 }
 function starFood20(){
  const f=$('quickFood20'),v=foodSelect20(f.elements).value
@@ -1861,10 +1862,11 @@ function starFood20(){
  db.starsFood20=stars.includes(i)?stars.filter(id=>id!==i):[i,...stars]
  save()
  $('shortcutsFood20').innerHTML=shortcutsFood20()
- refreshFood20(f)
+ refreshFood20(f);foodDraft20()
 }
 function submitFood20(f){
  if(!refreshFood20(f))return
+ drafts20.delete("food")
  eat({item:foodSelect20(f.elements),stock:f.elements.stock,elements:f.elements})
  $('log16')?.scrollIntoView?.({block:'start'})
 }
@@ -1953,6 +1955,72 @@ async function preview20(f){
  save();render()
  document.querySelector?.('#calendar16')?.scrollIntoView?.({block:'start'})
 }
+
+function foodDraft20(){
+ const f=$('quickFood20')
+ if(!f?.elements)return
+ const e=f.elements
+ drafts20.set('food',{query:$('queryFood20').value,item:foodSelect20(e).value,grams:e.grams.value,stock:e.stock.checked})
+}
+function resumeFood20(){
+ const f=$('quickFood20'),data=drafts20.get('food')
+ if(!data||!f?.elements)return
+ const e=f.elements
+ $('queryFood20').value=data.query
+ foodSelect20(e).innerHTML=optionsFood20(matchesFood20(data.query),Number(data.item))
+ e.grams.value=data.grams
+ e.stock.checked=data.item!==''&&data.item===foodSelect20(e).value&&data.stock
+ refreshFood20(f)
+}
+function editMeal20(i){
+ const m=d.meals[i]
+ if(!m||m[5])return
+ const box=document.createElement('dialog')
+ box.className='edit20'
+ const ml=m[0].endsWith(' [ml]')
+ box.innerHTML='<small>ZMIEŃ PORCJĘ</small><h2>'+esc(ml?m[0].slice(0,-5):m[0])+'</h2>'+
+ form('saveMeal20(this,'+i+')',field(ml?'Porcja · ml':'Porcja · g','portion',m[1])+
+ '<div class="goal9" id="portionPreview20" aria-live="polite"></div>','Zapisz porcję po zmianie')+
+ '<button type=button class=outline>Anuluj</button>'
+ const f=box.querySelector('form')
+ function preview(){
+  const result=portionChange20(i,num(f,'portion'))
+  box.querySelector('#portionPreview20').textContent=result.error||result.info
+  f.querySelector('.main').disabled=!!result.error
+ }
+ box.querySelector('.outline').onclick=()=>box.close()
+ box.onclose=()=>box.remove()
+ f.addEventListener('input',preview)
+ document.body.appendChild(box);preview();box.showModal()
+}
+function portionChange20(i,g){
+ const m=d.meals[i]
+ if(!m||m[5]||!Number.isFinite(g)||g<0.01||g>10000)return {error:'Wpisz ilość od 0,01 do 10 000.'}
+ const delta=g-m[1],id=m[4]
+ if(id>=0&&delta>stock17(id,day()))return {error:'Brakuje dostępnego zapasu. Zmniejsz porcję lub uzupełnij lodówkę.'}
+ const stock=id>=0?Math.max(0,Math.round((db.food[id][3]-delta)*1000000)/1000000):null
+ return {stock,info:Math.round(g*m[2]/100)+' kcal · '+fmt(g*m[3]/100)+' g białka'+(id>=0?' · w lodówce '+fmt(stock)+' g':'')}
+}
+function saveMeal20(f,i){
+ const g=num(f,'portion'),result=portionChange20(i,g)
+ if(result.error)return alert(result.error)
+ const m=d.meals[i]
+ if(m[4]>=0)db.food[m[4]][3]=result.stock
+ m[1]=g
+ closeEditor20(f)
+ save();render();jump20('#log16');flash20('Porcja zmieniona')
+}
+function weekLink20(){
+ const dates=dates16(day()),next=dates.find(k=>/^Plan [AB]$/.test(workout16(k)))
+ const label=next?new Date(next+'T12:00:00').toLocaleDateString('pl',{weekday:'short',day:'numeric',month:'short'})+' · '+workout16(next)+(slot20(next)?.display?' · '+slot20(next).display:''):'Sprawdź dostępność'
+ return '<button class="outline week20" data-action="upcoming20()"><span>Plan tygodnia<small>'+esc(label)+'</small></span><span aria-hidden=true>→</span></button>'
+}
+function upcoming20(){
+ const next=dates16(day()).find(k=>/^Plan [AB]$/.test(workout16(k)))
+ tab=2;weekAt(next&&next>=monday(1)?1:0);jump20('#calendar16')
+}
+
+function closeEditor20(f){const box=f.closest?.('dialog');box?.close();box?.remove()}
 function timedCalendar20(){
  let data=calendarFile16()
  if(!data)return ''
