@@ -417,8 +417,26 @@ nav button{font-weight:600;font-size:11px}
 #cook33>details{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:4px 14px;overflow-wrap:anywhere}
 #cook33 summary{padding:12px 0;min-height:46px}
 #cook33 textarea{width:100%;min-height:180px;font-size:16px}
+#timer34:not([hidden]){display:flex;position:fixed;bottom:calc(82px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);align-items:center;gap:4px;padding:5px;border-radius:20px;background:var(--ink);box-shadow:0 6px 24px #0002;z-index:9;max-width:96vw}
+#timer34 button{margin:0;padding:7px 11px;background:transparent;color:var(--paper);font-size:14px;min-height:44px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#timer34 #rest{position:static;background:#def47e;color:#17221a}
+body:has(#timer34:not([hidden])) #flash20{bottom:calc(145px + env(safe-area-inset-bottom))}
+@media(max-height:500px){body:has(input:focus,textarea:focus) #timer34{display:none}}
+
+.summary35 h2{overflow-wrap:anywhere;margin:7px 0 14px}
+.stats35{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.stats35>div{background:var(--soft);border-radius:14px;padding:12px 6px;overflow-wrap:anywhere}
+.stats35 small{font-size:12px}.stats35 b{display:block;font-size:18px;margin-top:3px}
+.summary35 progress{width:100%;margin:16px 0 2px}
+
+#times36>details{margin:0;padding:0 12px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+#times36 summary{min-height:44px;padding:12px 0}
+#times36 input{box-sizing:border-box;min-width:0;width:100%;margin-top:5px}
+#times36 label{min-width:0}
+
+.cart37{display:block;width:100%;text-align:left;margin:8px 0}.cart37[aria-pressed=true]{background:var(--soft);text-decoration:line-through}
 </style><link rel=manifest href="./manifest.webmanifest"><meta name=apple-mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-title content=GRIZZLY><link rel=apple-touch-icon href="./icon.png">
-<body><output hidden id="flash20" role="status" aria-live="polite"></output><header><svg width=35 height=35 viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M7 15C0 7 9 2 14 8Q20 5 26 8C32 2 40 8 33 15L34 23 25 33Q20 37 15 33L6 23Z"/><path d="M11 16l5 2m13-2-5 2M17 25h6l-3 3zM20 28v3"/></svg> GRIZZLY <small id="date"></small><div id="tools23"></div></header><dialog id="sheet23" aria-labelledby="sheetTitle23"></dialog><small id="mode" style="color:var(--c)">Uruchamianie…</small><output id="warning"></output><div id="profile11"></div><button id="sync32" class="outline" data-action="pick23(9)" hidden></button><main id="app"><h1>Twój dziennik</h1><section>Jeśli ten ekran pozostaje widoczny, otwórz adres GRIZZLY bezpośrednio w Safari, włącz JavaScript i odśwież stronę.</section></main><nav id="nav"></nav><button hidden id="rest" ></button>
+<body><output hidden id="flash20" role="status" aria-live="polite"></output><header><svg width=35 height=35 viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M7 15C0 7 9 2 14 8Q20 5 26 8C32 2 40 8 33 15L34 23 25 33Q20 37 15 33L6 23Z"/><path d="M11 16l5 2m13-2-5 2M17 25h6l-3 3zM20 28v3"/></svg> GRIZZLY <small id="date"></small><div id="tools23"></div></header><dialog id="sheet23" aria-labelledby="sheetTitle23"></dialog><small id="mode" style="color:var(--c)">Uruchamianie…</small><output id="warning"></output><div id="profile11"></div><button id="sync32" class="outline" data-action="pick23(9)" hidden></button><main id="app"><h1>Twój dziennik</h1><section>Jeśli ten ekran pozostaje widoczny, otwórz adres GRIZZLY bezpośrednio w Safari, włącz JavaScript i odśwież stronę.</section></main><nav id="nav"></nav><div id="timer34" hidden role="group" aria-label="Przerwa między seriami"><button aria-label="Skróć przerwę o 15 sekund" data-action="change34(-15)">−15 s</button><button hidden id="rest"></button><button aria-label="Wydłuż przerwę o 15 sekund" data-action="change34(15)">+15 s</button></div>
 <script src="./app.js"></script></body></html>
 
 

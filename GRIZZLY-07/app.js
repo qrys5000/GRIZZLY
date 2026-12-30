@@ -44,10 +44,10 @@ function render(){top23();paintNight27()
  $('profile11').textContent=session?'Konto · '+(session.user.email||session.user.id):'Wspólny dziennik urządzenia'
 
 d=db.days[day()]||(db.days[day()]={meals:[],sets:[]})
- until=d.sets.length&&Number.isFinite(d.restEnd)&&d.restEnd>Date.now()&&d.restEnd<=Date.now()+180000?d.restEnd:0
+ until=d.sets.length&&Number.isFinite(d.restEnd)&&d.restEnd>Date.now()&&d.restEnd<=Date.now()+300000?d.restEnd:0
 $('date').textContent=new Date().toLocaleDateString('pl',{weekday:'short',day:'numeric',month:'short'})
 $('nav').innerHTML=['Dziś','Trening','Dieta','Postępy'].map((t,i)=>btn('<svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round><path d="'+['M3 11L12 3 21 11V21H15V14H9V21H3Z','M2 12H22M5 6V18M8 4V20M16 4V20M19 6V18','M4 3V9Q7 14 10 9V3M7 3V21M19 21V3Q13 7 15 13H19','M4 20V14H7V20ZM11 20V9H14V20ZM18 20V3H21V20Z'][i]+'"/></svg>'+t,'go('+i+')',tab===i?'lit':'')).join('')
-$('nav').querySelectorAll?.('button')[1]?.insertAdjacentHTML('afterend','<button class="plus23" aria-label="Szybki wpis" data-action="sheet23(0)">'+icon23('M12 4V20M4 12H20')+'</button>');$('nav').querySelector?.('.lit')?.setAttribute('aria-current','page');$('app').innerHTML=[home,train,diet,stats][tab]();restoreDrafts20();updateQuick23();syncStatus32()}
+$('nav').querySelectorAll?.('button')[1]?.insertAdjacentHTML('afterend','<button class="plus23" aria-label="Szybki wpis" data-action="sheet23(0)">'+icon23('M12 4V20M4 12H20')+'</button>');$('nav').querySelector?.('.lit')?.setAttribute('aria-current','page');$('app').innerHTML=[home,train,diet,stats][tab]();restoreDrafts20();updateQuick23();syncStatus32();clock34()}
 function home(){
  const g=db.goals,values=[sum(2),sum(3),d.steps||0],plan=session17()
  const rings=values.map((v,i)=>{
@@ -80,15 +80,13 @@ async function change(i){if(d.order17)return alert('Najpierw przywróć pełny p
  if(n)i<0?p.push(n):p[i]=n;else if(i>=0)p.splice(i,1);save();render()}
 function setEntry(f,i){return working19(f,i)}
 setInterval(()=>{
- const t=Math.ceil((until-Date.now())/1000),rest=$('rest')
- if(t>0){rest.hidden=false;rest.textContent='Przerwa '+t+' s ×'}
- else if(!rest.hidden)rest.hidden=true
+ clock34()
  const clock=$('duration16')
  if(clock&&d?.sets.length)clock.textContent=elapsed16()
 },500)
-async function finish(){const epoch22=profileEpoch,before22=baseline;if(!d.sets.length)return alert('Zapisz serię roboczą. Rozgrzewka pozostaje w dzienniku dnia.');if(!await ask('Zakończyć sesję i zmienić trening?'))return;const pain=d.pain||await ask('Czy wystąpił ból lub niestabilność?',undefined,'Tak','Nie')
+async function finish(){const epoch22=profileEpoch,before22=baseline;if(!d.sets.length)return alert('Zapisz serię roboczą. Rozgrzewka pozostaje w dzienniku dnia.');if(!await ask(finishText35()))return;const pain=d.pain||await ask('Czy wystąpił ból lub niestabilność?',undefined,'Tak','Nie')
  if(epoch22!==profileEpoch||before22!==baseline||!fresh())return
- db.log.unshift({date:day(),changes22:sessionSwaps22(),type:d.workoutType||'AB'[db.next],sets:d.sets,legacy19:countLegacy19(d),expected19:d.expected19,pain,seconds:seconds16()});clearSession20();delete d.skip30;delete d.active23;delete d.pending22;delete d.order17;delete d.easy17;db.next=1-db.next;d.sets=[];resetTimer16();focus16=null;save();go(3);if(auto7&&session)analyze7(true)}
+ db.log.unshift({date:day(),plan35:session17().slice(),target35:target17(),changes22:sessionSwaps22(),type:d.workoutType||'AB'[db.next],sets:d.sets,legacy19:countLegacy19(d),expected19:d.expected19,pain,seconds:seconds16()});clearSession20();delete d.skip30;delete d.active23;delete d.pending22;delete d.order17;delete d.easy17;db.next=1-db.next;d.sets=[];resetTimer16();focus16=null;save();go(3);if(auto7&&session)analyze7(true)}
 function diet(){let left=db.goals[0]-sum(2);return '<h1>Dieta</h1><div class="forest"><small>'+(left<0?'Ponad cel':'Pozostało')+'</small><h2>'+Math.abs(left)+' kcal</h2></div>'+row('<b>Białko</b>','<b>'+sum(3)+' / '+db.goals[1]+' g</b>')+'<progress max="'+db.goals[1]+'" value="'+sum(3)+'"></progress>'+macrosPanel27()+water27()+fold('▥　Skanuj produkt',scanner9())+cooking33()+'<div class="short16"><a href="#log16">Wpisy</a><a href="#calendar16">Plan</a><a href="#fridge21">Lodówka</a><a href="#new16">Dodaj</a><a href="#shop16">Zakupy</a></div>'+quickFood20()+meals16()+mealPanel15()+week16()+
 card(fold('＋ Własny produkt lub danie',form('addfood(this)',txt('Nazwa','title1')+row(field('kcal / 100 g','k'),field('Białko / 100 g','p'))+field('Zapas · g','g',0)+fields27(),'Zapisz produkt')))+
 fridge21()+
@@ -105,7 +103,7 @@ async function undo(i){
 }
 function addfood(f){const a=read27(f);if(!a)return;db.food.push([f.title1.value,...['k','p','g'].map(k=>num(f,k))]);if(!Array.isArray(db.labels27))db.labels27=[];db.labels27[db.food.length-1]=a;go()}
 async function stock(i){let v=await ask('Nowy łączny zapas w gramach',db.food[i][3]);if(v===null||!fresh())return;let n=Number(v.replace(',','.'));if(Number.isFinite(n)&&n>=0)db.food[i][3]=n;save();render()}
-function stats(){return '<h1>Postępy</h1><div class="short16"><a href="#weekly21">Tydzień</a><a href="#perf16">Siła</a><a href="#monthly16">Miesiąc</a><a href="#account16">Konto</a><a href="#files16">Pliki</a></div>'+measure20()+'<div id="weekly21">'+review21()+healthPanel21()+panel25()+'</div>'+notes17()+loads18()+activity16()+performance16()+panel10()+coach7()+card(fold('Ustawienia i diagnostyka', '<p>GRIZZLY 0.33 · '+(navigator.onLine?'Online':'Bez sieci')+'<br>Wpisy lokalne · '+Object.keys(db.days).length+' dni<br>Przerwa · '+(db.pause||90)+' s</p>'+btn('Sprawdź aktualizacje','updateApp()')+'<p><a href="./aktualizacja.html">Otwórz aktualizator</a></p><p>Cele zmienisz w zakładce Dziś, a czas przerwy w Treningu.</p>'))+trends()+card('<h2>Historia dni</h2>'+Object.entries(db.days).reverse().map(([k,a])=>'<p>'+esc(k)+' · '+(a.weight?a.weight+' kg · ':'')+(a.waist?a.waist+' cm · ':'')+(a.cardio?a.cardio+' min cardio · ':'')+(a.sleep!=null?a.sleep+' h snu · ':'')+(a.steps!=null?a.steps+' kroków · ':'')+groups16(a.meals).length+' wpisów diety</p>').join(''))+card('<h2>Sesje · '+db.log.length+'</h2>'+db.log.map(l=>fold(esc(l.date)+' · '+esc(l.type)+(Number.isFinite(l.seconds)?' · '+Math.floor(l.seconds/60)+' min':''),l.sets.map(s=>'<p>'+esc(s[0])+' · '+s[1]+' kg × '+s[2]+' · RIR '+s[3]+'</p>').join(''))).join(''))+card('<h2 id="files16">Pliki i przenoszenie danych</h2>'+fold('Eksport do Excela','<p>CSV z separatorem średnikowym. Dane są niezaszyfrowane. Pełną kopię do ponownego importu zapiszesz niżej w JSON.</p>'+btn('Pobierz serie CSV','export16(1)')+btn('Pobierz dni CSV','export16(2)'))+fold('Przenoszę dziennik na inny adres','<p>Na starym adresie wybierz właściwy profil i wyeksportuj JSON. Na nowym otwórz ten sam profil i przywróć plik poniżej. Przed potwierdzeniem porównaj liczbę sesji i posiłków. Zapisz kopię obu dzienników, bo import je zastępuje.</p>')+'<h2>Kopia lokalna</h2><p>Usunięcie danych przeglądarki może skasować dziennik. Zapisuj kopię w prywatnym miejscu. Plik jest niezaszyfrowany.</p>'+btn('Eksportuj JSON','backup()')+recoveryPanel14()+historyPanel24()+'<label>Przywróć własną kopię<input type=file accept=".json" ></label>')}
+function stats(){return '<h1>Postępy</h1>'+summary35()+'<div class="short16"><a href="#weekly21">Tydzień</a><a href="#perf16">Siła</a><a href="#monthly16">Miesiąc</a><a href="#account16">Konto</a><a href="#files16">Pliki</a></div>'+measure20()+'<div id="weekly21">'+review21()+healthPanel21()+panel25()+'</div>'+notes17()+loads18()+activity16()+performance16()+panel10()+coach7()+card(fold('Ustawienia i diagnostyka', '<p>GRIZZLY 0.40 · '+(navigator.onLine?'Online':'Bez sieci')+'<br>Wpisy lokalne · '+Object.keys(db.days).length+' dni<br>Przerwa · '+(db.pause||90)+' s</p>'+btn('Sprawdź aktualizacje','updateApp()')+'<p><a href="./aktualizacja.html">Otwórz aktualizator</a></p><p>Cele zmienisz w zakładce Dziś, a czas przerwy w Treningu.</p>'))+trends()+card('<h2>Historia dni</h2>'+Object.entries(db.days).reverse().map(([k,a])=>'<p>'+esc(k)+' · '+(a.weight?a.weight+' kg · ':'')+(a.waist?a.waist+' cm · ':'')+(a.cardio?a.cardio+' min cardio · ':'')+(a.sleep!=null?a.sleep+' h snu · ':'')+(a.steps!=null?a.steps+' kroków · ':'')+groups16(a.meals).length+' wpisów diety</p>').join(''))+card('<h2>Sesje · '+db.log.length+'</h2>'+db.log.map(l=>fold(esc(l.date)+' · '+esc(l.type)+(Number.isFinite(l.seconds)?' · '+Math.floor(l.seconds/60)+' min':''),l.sets.map(s=>'<p>'+esc(s[0])+' · '+s[1]+' kg × '+s[2]+' · RIR '+s[3]+'</p>').join(''))).join(''))+card('<h2 id="files16">Pliki i przenoszenie danych</h2>'+fold('Eksport do Excela','<p>CSV z separatorem średnikowym. Dane są niezaszyfrowane. Pełną kopię do ponownego importu zapiszesz niżej w JSON.</p>'+btn('Pobierz serie CSV','export16(1)')+btn('Pobierz dni CSV','export16(2)'))+fold('Przenoszę dziennik na inny adres','<p>Na starym adresie wybierz właściwy profil i wyeksportuj JSON. Na nowym otwórz ten sam profil i przywróć plik poniżej. Przed potwierdzeniem porównaj liczbę sesji i posiłków. Zapisz kopię obu dzienników, bo import je zastępuje.</p>')+'<h2>Kopia lokalna</h2><p>Usunięcie danych przeglądarki może skasować dziennik. Zapisuj kopię w prywatnym miejscu. Plik jest niezaszyfrowany.</p>'+btn('Eksportuj JSON','backup()')+recoveryPanel14()+historyPanel24()+'<label>Sprawdź kopię bez przywracania<input id="verify38" type=file accept=".json"></label><output style="white-space:pre-line" id="result38" role="status"></output><label>Przywróć własną kopię<input type=file accept=".json" ></label>')}
 function measure(f){
  const get=k=>f.elements[k].value===''?null:num(f,k)
  const weight=get('weight'),waist=get('waist')
@@ -113,10 +111,15 @@ function measure(f){
  Object.assign(d,{weight,waist});drafts20.delete('measure(this)');go();flash20('Pomiary zapisane')
 }
 function backup(){file16('GRIZZLY-'+day()+'.json','application/json',JSON.stringify(db))}
-async function restore(f,before=baseline,source='Plik JSON',guard=()=>true){const epoch=profileEpoch;try{let raw=await f.files[0].text();if(epoch!==profileEpoch)return;let obj=JSON.parse(raw);let numOk=n=>Number.isFinite(n)&&n>=0,nums=a=>a.every(numOk),sets=a=>a.every(s=>typeof s[0]==='string'&&s.length===4&&nums(s.slice(1)));if(!obj||obj.scans33!=null&&(!Array.isArray(obj.scans33)||!obj.scans33.every(validItem33)||new Set(obj.scans33.map(x=>x.code)).size!==obj.scans33.length)||obj.labels27!=null&&(!Array.isArray(obj.labels27)||!obj.labels27.every(a=>a==null||valid27(a)))||obj.targets27!=null&&!valid27(obj.targets27,true)||obj.menu27!=null&&![0,1,2,3].includes(obj.menu27)||obj.notes26!=null&&(!Array.isArray(obj.notes26)||!obj.notes26.every(x=>typeof x?.name==='string'&&typeof x.text==='string'&&x.text.length<=200))||!validMemory22(obj)||!validWindows20(obj.windows20)||!validTags18(obj.tags18)||!validCalendar16(obj.calendar)||!Array.isArray(obj.log)||!Array.isArray(obj.food)||!Array.isArray(obj.plan)||!Array.isArray(obj.goals)||!obj.goals.every(x=>Number.isFinite(x)&&x>0)||!obj.days||Array.isArray(obj.days)||typeof obj.days!=='object'||!Object.keys(obj.days).every(x=>/^\d{4}-\d{2}-\d{2}$/.test(x))||(obj.pause!=null&&![60,90,120].includes(obj.pause))||![0,1].includes(obj.next)||obj.plan.length!==2||!obj.plan.every(p=>Array.isArray(p)&&p.length&&p.every(n=>typeof n==='string'&&n.trim()&&n.length<=80)&&new Set(p.map(n=>n.trim().toLowerCase())).size===p.length)||obj.food.length<8||!obj.food.every(a=>a.length===4&&typeof a[0]==='string'&&nums(a.slice(1)))||obj.goals.length!==3||!nums(obj.goals)||!obj.log.every(l=>validDay19(l)&&validDate14(l.date)&&typeof l.type==='string'&&sets(l.sets))||!Object.keys(obj.days).every(validDate14)||!Object.values(obj.days).every(a=>validDay19(a)&&(a.cardio==null||Number.isInteger(a.cardio)&&a.cardio>=0&&a.cardio<=1440)&&(a.workoutType==null||['A','B'].includes(a.workoutType))&&sets(a.sets)&&a.meals.every(m=>typeof m[0]==='string'&&(m.length!==11||valid27(m[10]))&&(m.length===5||(validMeal21(m)||m.length===11&&m[4]===-1&&m[9]==null)&&!m[5]||((m.length===9||m.length===11&&m[4]===-1&&m[9]==null||validMeal21(m))&&typeof m[5]==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(m[6])&&Number.isInteger(m[7])&&recipes[m[7]]&&typeof m[8]==="boolean"))&&nums(m.slice(1,4))&&Number.isInteger(m[4])&&m[4]>=-1&&m[4]<obj.food.length)&&['sleep','weight','waist','steps','feel'].every(k=>a[k]==null||numOk(a[k]))))throw Error();if(epoch!==profileEpoch||!fresh()||before!==baseline||!guard())return
+async function restore(f,before=baseline,source='Plik JSON',guard=()=>true,dry=false){const epoch=profileEpoch;try{let raw=await f.files[0].text();if(epoch!==profileEpoch)return;let obj=JSON.parse(raw);let numOk=n=>Number.isFinite(n)&&n>=0,nums=a=>a.every(numOk),sets=a=>a.every(s=>typeof s[0]==='string'&&s.length===4&&nums(s.slice(1)));if(!obj||obj.cart37!=null&&(!Array.isArray(obj.cart37.checked)||!obj.cart37.checked.every(k=>typeof k==='string')||typeof obj.cart37.date!=='string')||obj.times36!=null&&!valid36(obj.times36)||obj.scans33!=null&&(!Array.isArray(obj.scans33)||!obj.scans33.every(validItem33)||new Set(obj.scans33.map(x=>x.code)).size!==obj.scans33.length)||obj.labels27!=null&&(!Array.isArray(obj.labels27)||!obj.labels27.every(a=>a==null||valid27(a)))||obj.targets27!=null&&!valid27(obj.targets27,true)||obj.menu27!=null&&![0,1,2,3].includes(obj.menu27)||obj.notes26!=null&&(!Array.isArray(obj.notes26)||!obj.notes26.every(x=>typeof x?.name==='string'&&typeof x.text==='string'&&x.text.length<=200))||!validMemory22(obj)||!validWindows20(obj.windows20)||!validTags18(obj.tags18)||!validCalendar16(obj.calendar)||!Array.isArray(obj.log)||!Array.isArray(obj.food)||!Array.isArray(obj.plan)||!Array.isArray(obj.goals)||!obj.goals.every(x=>Number.isFinite(x)&&x>0)||!obj.days||Array.isArray(obj.days)||typeof obj.days!=='object'||!Object.keys(obj.days).every(x=>/^\d{4}-\d{2}-\d{2}$/.test(x))||(obj.pause!=null&&![60,90,120].includes(obj.pause))||![0,1].includes(obj.next)||obj.plan.length!==2||!obj.plan.every(p=>Array.isArray(p)&&p.length&&p.every(n=>typeof n==='string'&&n.trim()&&n.length<=80)&&new Set(p.map(n=>n.trim().toLowerCase())).size===p.length)||obj.food.length<8||!obj.food.every(a=>a.length===4&&typeof a[0]==='string'&&nums(a.slice(1)))||obj.goals.length!==3||!nums(obj.goals)||!obj.log.every(l=>validDay19(l)&&validDate14(l.date)&&typeof l.type==='string'&&sets(l.sets))||!Object.keys(obj.days).every(validDate14)||!Object.values(obj.days).every(a=>validDay19(a)&&(a.cardio==null||Number.isInteger(a.cardio)&&a.cardio>=0&&a.cardio<=1440)&&(a.workoutType==null||['A','B'].includes(a.workoutType))&&sets(a.sets)&&a.meals.every(m=>typeof m[0]==='string'&&(m.length!==11||valid27(m[10]))&&(m.length===5||(validMeal21(m)||m.length===11&&m[4]===-1&&m[9]==null)&&!m[5]||((m.length===9||m.length===11&&m[4]===-1&&m[9]==null||validMeal21(m))&&typeof m[5]==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(m[6])&&Number.isInteger(m[7])&&recipes[m[7]]&&typeof m[8]==="boolean"))&&nums(m.slice(1,4))&&Number.isInteger(m[4])&&m[4]>=-1&&m[4]<obj.food.length)&&['sleep','weight','waist','steps','feel'].every(k=>a[k]==null||numOk(a[k]))))throw Error();if(epoch!==profileEpoch||!fresh()||before!==baseline||!guard())return
+ if(dry){
+  const diff=diff32(db,obj).replaceAll('w chmurze','w pliku').replaceAll('chmura','plik')
+  $('result38').textContent='Kopia poprawna · '+summary14(obj)+'\n'+(diff||'Dane są zgodne z dziennikiem.')+'\nDziennik pozostał bez zmian.'
+  return true
+ }
  if(!await ask('Zastąpić dziennik? Obecnie: '+summary14(db)+'. '+source+': '+summary14(obj)+'. Poprzednią wersję odzyskasz w Postępach.',undefined,'Zastąp','Anuluj'))return
  if(epoch!==profileEpoch||!fresh()||before!==baseline||!guard())return
- if(dirty18)return warn18();if(flush24.running)return alert('Trwa wysyłanie kopii. Ponów po zakończeniu.');localStorage.setItem(key+'-previous',baseline||JSON.stringify(db));if(session&&(state24().on||state24().conflict))writeState24({on:false});localStorage.setItem(key,raw);baseline=raw;drafts20.clear();db=obj;prepare();until=0;focus16=null;go(3);$('mode').textContent='Przywrócono dziennik';scrollTo(0,0);return true}catch{alert('Nie udało się przywrócić kopii. Sprawdź plik i wolne miejsce.')}}
+ if(dirty18)return warn18();if(flush24.running)return alert('Trwa wysyłanie kopii. Ponów po zakończeniu.');localStorage.setItem(key+'-previous',baseline||JSON.stringify(db));if(session&&(state24().on||state24().conflict))writeState24({on:false});localStorage.setItem(key,raw);baseline=raw;drafts20.clear();db=obj;prepare();until=0;focus16=null;go(3);$('mode').textContent='Przywrócono dziennik';scrollTo(0,0);return true}catch{if(dry){if(epoch===profileEpoch&&$('result38'))$('result38').textContent='Nie można odczytać kopii. Sprawdź format JSON. Dziennik pozostał bez zmian.';return}alert('Nie udało się przywrócić kopii. Sprawdź plik i wolne miejsce.')}}
 const recipes=[
 ['Twarożek z cebulą',[[0,200],[1,15],[2,35]],'Posiekaj cebulę, rozgnieć twaróg i wymieszaj z majonezem. Dopraw pieprzem.'],
 ['Penne z kurczakiem',[[6,90],[4,180],[7,8],[8,150],[9,40]],'Ugotuj makaron. Na oliwie podsmaż kurczaka do pełnego ścięcia. Dodaj passatę i oregano. Wymieszaj z penne i mozzarellą.'],
@@ -177,13 +180,13 @@ let a=days.map(x=>x[1][k]).filter(Number.isFinite).slice(-14)
 if(!a.length)return '<p>'+name+' · brak danych</p>'
 let min=Math.min(...a),max=Math.max(...a),delta=fmt(a[a.length-1]-a[0])
 return row('<b>'+name+' · '+a[a.length-1]+' '+u+'</b>','<small>'+(a.length>1?'Zmiana '+(delta>0?'+':'')+delta+' '+u:'Pierwszy pomiar')+'</small>')+'<div style="display:flex;align-items:end;gap:4px;height:53px;margin:6px 0 18px">'+a.map(v=>'<span style="flex:1;max-width:23px;border-radius:4px;background:var(--c);height:'+(10+40*(v-min)/(max-min||1))+'px"></span>').join('')+'</div>'}).join('')+'<small>Do 14 wpisów, od najstarszego. Zmiana od pierwszego widocznego pomiaru.</small>')}
-const commands={open33,forget33,copy33,target31,swap31,fridge31,skip30,confirm30,weights30,meal30,recipe30,adjust30,apply28,back28,addWater27,chooseNight27,mode27,apply25,template25,preview25,restore24,compare24,retry24,toggle24,sheet23,look23,close23,pick23,start23,quickSet23,renderFood22,ruleAction22,decide22,openTaste22,recipe22,skip22,snapshot21,reuse21,previewAI21,editMeal20,upcoming20,quick20,editSet20,pickFood20,amountFood20,starFood20,clearTag18,retry18,toggle17,next17,adjust17,star17,mode17,dismiss17,replace17,ai17,export16,inspectDay16,pin16,copyWeek16,repeat16,focusGo16,focusNext16,generate16,swap16,clear16,fill15,other15,recover14,resume14,fromDevice14,draft10,copy10,health9,lookup9,draft8,copy8,login7,logout7,push7,pull7,analyze7,updateApp,weekAt,showList,pauseFor,go,change,finish,undo,stock,backup,buy,qty,portion,removeSet:removeWork19,removeWarm19}
+const commands={toggle40,check39,cart37,default36,change34,open33,forget33,copy33,target31,swap31,fridge31,skip30,confirm30,weights30,meal30,recipe30,adjust30,apply28,back28,addWater27,chooseNight27,mode27,apply25,template25,preview25,restore24,compare24,retry24,toggle24,sheet23,look23,close23,pick23,start23,quickSet23,renderFood22,ruleAction22,decide22,openTaste22,recipe22,skip22,snapshot21,reuse21,previewAI21,editMeal20,upcoming20,quick20,editSet20,pickFood20,amountFood20,starFood20,clearTag18,retry18,toggle17,next17,adjust17,star17,mode17,dismiss17,replace17,ai17,export16,inspectDay16,pin16,copyWeek16,repeat16,focusGo16,focusNext16,generate16,swap16,clear16,fill15,other15,recover14,resume14,fromDevice14,draft10,copy10,health9,lookup9,draft8,copy8,login7,logout7,push7,pull7,analyze7,updateApp,weekAt,showList,pauseFor,go,change,finish,undo,stock,backup,buy,qty,portion,removeSet:removeWork19,removeWarm19}
 document.addEventListener('input',e=>{inputFood20(e.target);remember20(e.target.form);paint20(e.target.form)})
 document.addEventListener('click',e=>{const ctrl=e.target.closest('[data-input20],[data-copy20]');if(ctrl){if(fresh()&&!dirty18)useInput20(ctrl);return}let b=e.target.closest('[data-action]');if(!b)return;if(b.dataset.action==='backup()')return backup();if(dirty18&&b.dataset.action!=='retry18()')return warn18();if(!fresh())return;let [,k,args]=b.dataset.action.match(/^(\w+)\(([-\d,]*)\)$/);commands[k](...(args?args.split(',').map(Number):[]))})
-document.addEventListener('submit',e=>{e.preventDefault();if(dirty18)return warn18();if(!fresh())return;let f=e.target;let [,k,i]=f.dataset.send.match(/^(\w+)\(this,?(\d*)\)$/);({saveStart30,preview28,setWater27,editLabel27,targets27,saveNote26,editRule22,health21,saveLots21,remember21,answer21,saveMeal20,correct20,submitFood20,preview20,classify18,remember17,review17,block17,expirySave17,pick16,cardio16,settings15,foodPrefs15,costs15,configure13,saveProduct9,measure,targets,checkin,setEntry,eat,addfood})[k](f,+i)})
-document.addEventListener('change',e=>{remember20(e.target.form);if(e.target.name==='warm'&&e.target.form)return setMode19(e.target.form);if(['photo9','gallery9'].includes(e.target.id))photo9(e.target);else if(e.target.id==='file25')file25(e.target);else if(e.target.type==='file')restore(e.target)})
-$('rest').onclick=()=>{if(!fresh())return;delete d.restEnd;until=0;$('rest').hidden=true;save()}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()})
+document.addEventListener('submit',e=>{e.preventDefault();if(dirty18)return warn18();if(!fresh())return;let f=e.target;let [,k,i]=f.dataset.send.match(/^(\w+)\(this,?(\d*)\)$/);({save36,saveStart30,preview28,setWater27,editLabel27,targets27,saveNote26,editRule22,health21,saveLots21,remember21,answer21,saveMeal20,correct20,submitFood20,preview20,classify18,remember17,review17,block17,expirySave17,pick16,cardio16,settings15,foodPrefs15,costs15,configure13,saveProduct9,measure,targets,checkin,setEntry,eat,addfood})[k](f,+i)})
+document.addEventListener('change',e=>{remember20(e.target.form);if(e.target.name==='warm'&&e.target.form)return setMode19(e.target.form);if(['photo9','gallery9'].includes(e.target.id))photo9(e.target);else if(e.target.id==='file25')file25(e.target);else if(e.target.id==='verify38'){const f=e.target;if(f.files.length)restore(f,baseline,'Plik',()=>f===$('verify38'),true).finally(()=>{f.value=''})}else if(e.target.type==='file')restore(e.target)})
+$('rest').onclick=()=>{if(fresh()&&!dirty18)change34(0)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&fresh())clock34()})
 function pauseFor(v){db.pause=v;save();render()}
 function ask(title,val,yes='OK',no='Anuluj',cancel=false){
 return new Promise(done=>{
@@ -241,7 +244,7 @@ function report7(){
 }
 function coach7(){
  let r=report7(),l=db.log[0]
- return card(durationReport19(l)+'<small>GRIZZLY 0.33 · OSTATNIE 7 DNI</small><h2>'+r.sessions+' sesji · '+r.sets+' serii · '+r.reps+' powt.</h2><p>Średni sen · '+(r.sleep===null?'brak wpisów':r.sleep+' h')+'</p>'+
+ return card(durationReport19(l)+'<small>GRIZZLY 0.40 · OSTATNIE 7 DNI</small><h2>'+r.sessions+' sesji · '+r.sets+' serii · '+r.reps+' powt.</h2><p>Średni sen · '+(r.sleep===null?'brak wpisów':r.sleep+' h')+'</p>'+
  (l?fold('Ostatnia sesja · '+esc(l.date),[...new Set(l.sets.map(s=>s[0]))].map(n=>'<p><b>'+esc(n)+'</b><br>'+hint(n)+'</p>').join('')):'<p>Po zakończeniu treningu zobaczysz tu podsumowanie.</p>')+
  "<hr><h2>Zapytaj w ChatGPT</h2><p>Bez opłat API. Raport zawiera wyniki do 3 treningów, bez informacji o bólu i śnie. Wklej go w swoim czacie.</p><label>Twoje pytanie<textarea id=\"ask8\" maxlength=\"800\" rows=\"2\" style=\"width:100%;font:inherit\" placeholder=\"Co poprawić na następnym treningu?\"></textarea></label>"+btn('Przygotuj raport','draft8()','main')+'<div id="preview8" hidden><label>Raport do edycji<textarea id="out8" rows="8" style="width:100%;font:inherit"></textarea></label>'+btn('Kopiuj raport','copy8()','main')+'<p id="note8" role="status"></p></div><hr><h2>Trener AI · płatne API</h2><p>Wysyłasz pytanie, wyniki do 3 sesji, średni sen, energię i informację o bólu do OpenAI przez Supabase. Odpowiedź nie zmienia planu.</p>'+
  (session?'<label><input id="auto7" type="checkbox" style="width:auto" '+(auto7?'checked':'')+'> Analizuj automatycznie po zakończeniu treningu do wylogowania (płatne API)</label><textarea id="question7" maxlength="400" placeholder="Co zmieniło się od poprzedniej sesji?" style="width:100%;font:inherit;padding:12px;border-radius:12px"></textarea>'+btn('Podgląd danych do AI','previewAI21()','outline')+btn('Analizuj przez płatne API','analyze7()','main'):'<small>Wymaga połączenia z kontem i aktywnego API.</small>')+
@@ -310,9 +313,10 @@ function analyze7(automatic=false){return task7(async()=>{
 })}
 
 prepare();render()
-if(typeof location!=='undefined'&&location.protocol==='file:')$('mode').textContent='Podgląd lokalny'
+if(window.grizzlyIOS)status29('iOS · dostęp lokalny')
+else if(typeof location!=='undefined'&&location.protocol==='file:')$('mode').textContent='Podgląd lokalny'
 else if(window.isSecureContext && 'serviceWorker' in navigator){
- let controlled=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(controlled){ready29=true;status29('Nowa wersja · zapisz wpisy i odśwież')}controlled=true});navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(()=>{if(!ready29)status29('Gotowe offline')}).catch(()=>$('mode').textContent='Tryb online')
+ let controlled=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(controlled){ready29=true;status29('Nowa wersja · zapisz wpisy i odśwież')}controlled=true});navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(check39).catch(()=>$('mode').textContent='Tryb online')
 }
 
 function draft8(){
@@ -909,7 +913,7 @@ function elapsed16(){
 }
 function focusGo16(i){
  const plan=session17()
- if(i===-2)i=Math.max(0,plan.findIndex(n=>d.sets.filter(s=>s[0]===n).length<target17()))
+ if(i===-2)i=Math.max(0,next30(plan))
  focus16=i>=0&&i<plan.length?i:null
  if(focus16!==null&&d.sets.length){d.active23=plan[focus16];save()}
  render()
@@ -1082,6 +1086,7 @@ function comparison16(){
 }
 
 function file16(name,mime,contents){
+ if(window.grizzlyIOS)return window.grizzlyIOS.share(name,contents).catch(()=>alert('Nie udostępniono pliku. Spróbuj ponownie.'))
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([contents],{type:mime}))
  a.download=name;document.body.appendChild(a);a.click();a.remove()
@@ -1639,7 +1644,7 @@ function working19(f,i){
   d.active23=n;d.sets.push([n,kg,reps,rir])
   d.restEnd=until=Date.now()+(db.pause||90)*1000
  }
- drafts20.delete('set:'+n);save();render();if(dirty18)return;if(focus16!==null)scrollTo(0,0);flash20((f.elements.warm?.checked?'Rozgrzewka':'Seria')+' · '+kg+' kg × '+reps)
+ drafts20.delete('set:'+n);save();render();if(dirty18)return;window.grizzlyIOS?.impact();if(focus16!==null)scrollTo(0,0);flash20((f.elements.warm?.checked?'Rozgrzewka':'Seria')+' · '+kg+' kg × '+reps)
 }
 
 // Keep unfinished input in memory for this journal and this day only.
@@ -2503,7 +2508,7 @@ function sheet23(mode){
  const marks=['M4 3V9Q7 14 10 9V3M7 3V21M19 21V3Q13 7 15 13H19','M4 4H20V20H4ZM8 10Q12 6 16 10M12 12L15 9','M20 15A9 9 0 1 1 9 4A9 9 0 0 0 20 15Z','M2 12H6L9 4L14 20L17 12H22','M3 8V4H7M17 4H21V8M3 16V20H7M17 20H21V16M7 8V16M11 8V16M14 8V16M17 8V16','M5 3H19V21H5ZM5 11H19M8 7V8M8 14V16','M2 12H22M5 6V18M8 4V20M16 4V20M19 6V18','M3 5H5L8 16H19L21 8H6M9 20H10M17 20H18']
  el.innerHTML=row('<h2 id="sheetTitle23">'+(mode?'Twój profil':'Szybki wpis')+'</h2>','<button class="chip" aria-label="Zamknij" data-action="close23()">×</button>')+
  (mode?'<p>'+esc($('profile11').textContent)+'</p><p id="profile32" role="status">'+esc(session?syncLabel24():'Dziennik lokalny · bez wysyłania')+'</p><small>Wygląd aplikacji</small><div class="themes23">'+['Las','Prosty','Sport'].map((n,i)=>'<button aria-pressed="'+(appearance23()===['forest','simple','sport'][i])+'" data-action="look23('+i+')"><i></i>'+n+'</button>').join('')+'</div>'+
- nightPanel27()+btn('Plan i cele','pick23(8)','outline')+btn('Konto i kopie','pick23(9)','outline')+btn('Import ze Skrótów iOS','pick23(12)','outline')+btn('Pamięć trenera','pick23(10)','outline')+btn('Pliki i odzyskiwanie','pick23(11)','outline')+'<button class="outline" id="check29" data-action="updateApp()">Sprawdź aktualizacje</button><small>GRIZZLY 0.33 · <span role="status" id="state29">'+esc($('mode').textContent)+'</span></small>':
+ nightPanel27()+native40()+offline39()+btn('Plan i cele','pick23(8)','outline')+btn('Konto i kopie','pick23(9)','outline')+btn('Import ze Skrótów iOS','pick23(12)','outline')+btn('Pamięć trenera','pick23(10)','outline')+btn('Pliki i odzyskiwanie','pick23(11)','outline')+(window.grizzlyIOS?'':'<button class="outline" id="check29" data-action="updateApp()">Sprawdź aktualizacje</button>')+'<small>GRIZZLY 0.40 · <span role="status" id="state29">'+esc($('mode').textContent)+'</span></small>':
  '<div class="launch23">'+names.map((n,i)=>btn(icon23(marks[i])+n,'pick23('+i+')')).join('')+'</div>')
  if(!el.open)el.showModal()
 }
@@ -2713,9 +2718,9 @@ function diff32(local,remote){
  const keys=new Set([...Object.keys(local),...Object.keys(remote)])
  const names=[]
  for(const [name,fields] of [
-  ['plan treningów',['plan','next','start30','increments','pause','notes26','busy17','windows20']],
+  ['plan treningów',['plan','next','start30','increments','pause','notes26','busy17','windows20','times36']],
   ['jadłospis',['calendar','weeks','week','qty','skipRecipes','taste21','menu27']],
-  ['produkty i zapasy',['food','lots21','exp17','labels27','prices','scans33','pack21']],
+  ['produkty i zapasy',['food','lots21','exp17','labels27','prices','scans33','pack21','cart37']],
   ['cele',['goals','targets27']]]){
   if(fields.some(k=>!equal32(local[k],remote[k])))names.push(name)
   fields.forEach(k=>keys.delete(k))
@@ -3251,22 +3256,22 @@ function mealRow30(x,i,suggested,rows,gaps){
 }
 function timeline30(plan){
  const slots=slots16(day()),win=db.windows20?.[day()]?.[0],items=[]
- const times=['08:00','13:00','20:00']
+ const times=times36(),personal=valid36(db.times36)
  const fallback=!slots.length
  const add=(time,body,approx=true)=>items.push({time,body,approx})
  const rows=rows31(),stock=pantry31(rows)
- rows.forEach((x,i)=>add(times[i],mealRow30(x,i,fallback,rows,stock.meals[i])))
+ rows.forEach((x,i)=>add(times[i],mealRow30(x,i,fallback,rows,stock.meals[i]),!personal))
  if(!rows.length){
   const first=choices20()[0]
   add('', '<div class="food30"><small>Brak planu posiłków</small>'+(first?'<b>'+esc(first.name)+'</b><small>Propozycja · '+first.energy+' kcal</small>'+btn('Zobacz przepis','recipe30()','chip'):'')+btn('Zaplanuj posiłki','upcoming20()','chip')+'</div>')
  }
  const fixed=typeof win==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(win)
  const off=!d.sets.length&&!workout16(day()).startsWith('Plan')
- add(off?'':fixed?win:'18:00',workout30(plan),!fixed)
+ add(off?'':fixed?win:times[3],workout30(plan),!fixed&&!personal)
  items.sort((a,b)=>a.time.localeCompare(b.time))
- return '<div class="timeline30">'+row('<h2>Oś dnia</h2>','<small>~ orientacyjnie</small>')+
+ return '<div class="timeline30">'+row('<h2>Oś dnia</h2>',personal?'<small>Własne godziny</small>':'<small>~ orientacyjnie</small>')+
  prep31(rows,stock)+(fallback&&rows.length?'<small>Propozycje · pierwszy zapis doda ten zestaw do planu dnia.</small>':'')+items.map(x=>'<div class="event30"><div class="time30">'+(x.time?(x.approx?'~':'')+x.time:'Dziś')+'</div>'+x.body+'</div>').join('')+
- (rows.length?'<small>＋ zapisuje porcję bez zmiany zapasów. Dotknij nazwy, aby wybrać inną porcję.</small>':'')+'</div>'
+ (rows.length?'<small>＋ zapisuje porcję bez zmiany zapasów. Dotknij nazwy, aby wybrać inną porcję.</small>':'')+settings36()+'</div>'
 }
 function recipe30(){$('dailyFood22')?.scrollIntoView?.({block:'start'})}
 
@@ -3437,10 +3442,112 @@ function cooking33(){
  const known=list.filter(x=>x.cost!=null),unknown=list.length-known.length
  const price=known.length?(unknown?'Znany koszt · ':'Razem · ')+money(known.reduce((n,x)=>n+x.cost,0))+(unknown?' · bez ceny dla '+unknown+' poz.':''):'Brak cen · uzupełnij je w zakładce Zakupy.'
  const lines=list.map(x=>db.food[x.i][0]+' — '+x.amount+(x.cost!=null?' · '+money(x.cost):''))
- return '<div id="cook33">'+fold(title,'<p>Tylko niezjedzone porcje z kalendarza na trzy dni od dziś. Dodatkowe porcje i propozycje poza planem znajdziesz osobno.</p>'+orders+'<h3>Zakupy na trzy dni</h3>'+(list.length?'<p>'+esc(price)+'</p>'+list.map((x,i)=>'<p>'+esc(lines[i])+'<small>Brakuje '+fmt(x.missing)+' g</small></p>').join('')+btn('Kopiuj zakupy na trzy dni','copy33()','outline')+'<textarea id="text33" readonly hidden>'+esc([title,...lines.map(x=>'□ '+x),price].join('\n'))+'</textarea><small role="status" id="copy33"></small>':'<p>Masz składniki na te dania.</p>')+'<small>Podgląd nie zmienia lodówki. Uwzględnia terminy i rozmiary opakowań.</small>')+'</div>'
+ return '<div id="cook33">'+fold(title,'<p>Tylko niezjedzone porcje z kalendarza na trzy dni od dziś. Dodatkowe porcje i propozycje poza planem znajdziesz osobno.</p>'+orders+'<h3>Zakupy na trzy dni</h3>'+(list.length?'<p>'+esc(price)+'</p>'+'<p role="status">Pozostało w sklepie · '+list.filter(x=>!checked37(x)).length+' z '+list.length+'</p><small>Odhaczanie nie zmienia zapasów w lodówce.</small>'+list.map((x,i)=>'<button class="outline cart37" aria-pressed="'+checked37(x)+'" data-action="cart37('+i+')">'+(checked37(x)?'✓ ':'○ ')+esc(lines[i])+'<small>Brakuje '+fmt(x.missing)+' g</small></button>').join('')+btn('Kopiuj zakupy na trzy dni','copy33()','outline')+'<textarea id="text33" readonly hidden>'+esc([title,...lines.map((x,i)=>(checked37(list[i])?'✓ ':'□ ')+x),price].join('\n'))+'</textarea><small role="status" id="copy33"></small>':'<p>Masz składniki na te dania.</p>')+'<small>Podgląd nie zmienia lodówki. Uwzględnia terminy i rozmiary opakowań.</small>')+'</div>'
 }
 async function copy33(){
  const text=$('text33'),status=$('copy33')
  try{await navigator.clipboard.writeText(text.value);status.textContent='Skopiowano zakupy.'}
  catch{text.hidden=false;text.focus();text.select();status.textContent='Skopiuj zaznaczoną listę.'}
+}
+
+function clock34(){
+ if(window.grizzlyIOS)sync40()
+ const sec=Math.max(0,Math.ceil((until-Date.now())/1000))
+ const panel=$('timer34'),rest=$('rest')
+ if(panel)panel.hidden=!sec
+ rest.hidden=!sec
+ if(sec)rest.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+' · Pomiń'
+ else if(until){until=0;flash20('Koniec przerwy')}
+}
+function change34(delta){
+ if(!d.sets.length||until<=Date.now()||![-15,0,15].includes(delta))return
+ const end=delta?Math.min(Date.now()+300000,until+delta*1000):0
+ if(end>Date.now())d.restEnd=until=end
+ else{delete d.restEnd;until=0}
+ save();clock34()
+}
+
+function result35(sets,plan,goal){
+ const counts=plan.map(n=>sets.filter(s=>s[0]===n).length)
+ return {reps:sets.reduce((s,x)=>s+x[2],0),volume:fmt(sets.reduce((s,x)=>s+x[1]*x[2],0)),done:counts.reduce((s,n)=>s+Math.min(n,goal),0),target:goal*plan.length,missing:plan.filter((n,i)=>counts[i]<goal)}
+}
+function finishText35(){
+ const x=result35(d.sets,session17(),target17())
+ return 'Zakończyć sesję i zmienić trening? '+x.done+' z '+x.target+' zaplanowanych serii · '+x.reps+' powtórzeń.'+(x.missing.length?' Niepełne ćwiczenia · '+x.missing.slice(0,3).join(', ')+(x.missing.length>3?'…':'')+'.':'')
+}
+function summary35(){
+ const l=db.log[0]
+ if(!l||l.date!==day())return ''
+ const actual=[...new Set(l.sets.map(s=>s[0]))]
+ const plan=Array.isArray(l.plan35)&&l.plan35.length&&l.plan35.every(n=>typeof n==='string')?l.plan35:actual
+ const r=result35(l.sets,plan,l.target35===1?1:2)
+ return '<section class="summary35"><small>Sesja zakończona · '+esc(l.date)+'</small><h2>'+esc(name30(plan))+'</h2>'+
+ '<div class="stats35">'+[['Serie',l.sets.length],['Powtórzenia',r.reps],['Łącznie',r.volume+' kg']].map(([label,v])=>'<div><small>'+label+'</small><b>'+v+'</b></div>').join('')+'</div>'+
+ (l.plan35?'<progress value="'+r.done+'" max="'+r.target+'"></progress><small>Wykonano '+r.done+' z '+r.target+' planowanych serii</small>':'')+
+ fold('Sprawdź wyniki',actual.map(n=>'<p><b>'+esc(n)+'</b><br>'+l.sets.filter(s=>s[0]===n).map(s=>s[1]+' kg × '+s[2]).join(' · ')+'</p>').join('')+
+ '<small>Łącznie to suma wpisanych ciężarów pomnożonych przez powtórzenia. Nie uwzględnia masy ciała.</small>')+
+ btn('Wróć do osi dnia','go(0)','outline')+'</section>'
+}
+
+function valid36(a){
+ return Array.isArray(a)&&a.length===4&&a.every(v=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v))&&a[0]<a[1]&&a[1]<a[2]
+}
+function times36(){return valid36(db.times36)?db.times36:['08:00','13:00','20:00','18:00']}
+function settings36(){
+ return '<div id="times36">'+fold('Moje godziny',form('save36(this)','<div class="fields27">'+times36().map((v,i)=>'<label>'+(i===3?'Trening':'Posiłek '+(i+1))+'<input type="time" required name="t'+i+'" value="'+v+'"></label>').join('')+'</div><small>Godziny obowiązują każdego dnia. Termin z kalendarza ma pierwszeństwo. Nie zmieniam liczby posiłków ani treningów.</small>','Zapisz godziny')+(valid36(db.times36)?btn('Przywróć domyślne','default36()','outline'):'')
+ )+'</div>'
+}
+function save36(f){
+ const a=times36().map((_,i)=>f.elements['t'+i].value)
+ if(!valid36(a))return alert('Wpisz godziny posiłków od najwcześniejszej do najpóźniejszej.')
+ db.times36=a;save();render();flash20('Zapisano godziny')
+}
+function default36(){delete db.times36;save();render();flash20('Przywrócono domyślne godziny')}
+
+function item37(x){return JSON.stringify([x.i,x.amount,x.missing])}
+function checked37(x){return db.cart37?.date===day()&&Array.isArray(db.cart37.checked)&&db.cart37.checked.includes(item37(x))}
+function cart37(i){
+ const {list}=batch33()
+ if(!list[i])return
+ db.cart37={date:day(),checked:list.filter((x,j)=>checked37(x)!==(i===j)).map(item37)}
+ save();render()
+ const panel=document.querySelector?.('#cook33 details')
+ if(panel){panel.open=true;panel.querySelectorAll('.cart37')[i]?.focus()}
+}
+
+function offline39(){
+ if(window.grizzlyIOS)return ''
+ return fold('Instalacja i dostęp offline','<p>Na iPhonie otwórz stronę w Safari, wybierz Udostępnij i Dodaj do ekranu początkowego. Uruchom ikonę z dostępem do sieci i sprawdź status. Przed przeniesieniem danych wyeksportuj JSON.</p><small>Bez sieci działają dziennik i zapisane produkty. Synchronizacja i wyszukiwanie nowych kodów wymagają połączenia.</small>'+btn('Sprawdź pliki offline','check39()','outline'))
+}
+async function check39(){
+ try{
+  if(ready29)return status29('Nowa wersja · zapisz wpisy i odśwież')
+  const name='grizzly-040-v1'
+  if(!('caches' in window)||!await caches.has(name))throw Error()
+  const cache=await caches.open(name)
+  const files=await Promise.all(['./','./index.html','./app.js','./manifest.webmanifest','./icon.png','./wood.png'].map(p=>cache.match(p)))
+  if(!files.every(r=>r?.ok)||!navigator.serviceWorker.controller)throw Error()
+  if(!ready29)status29('Gotowe offline')
+ }catch{if(!ready29)status29('Nie potwierdzono dostępu offline · sprawdź połączenie i odśwież')}
+}
+
+function enabled40(){try{return localStorage.getItem('rest-alert40')==='1'}catch{return false}}
+function native40(){return window.grizzlyIOS?btn((enabled40()?'Wyłącz':'Włącz')+' powiadomienia o końcu przerwy','toggle40()','outline'):''}
+async function toggle40(){
+ if(!window.grizzlyIOS||toggle40.busy)return
+ toggle40.busy=true
+ try{
+  const on=!enabled40()
+  if(on&&!await window.grizzlyIOS.permission())return alert('Zezwól na powiadomienia GRIZZLY w ustawieniach iOS.')
+  localStorage.setItem('rest-alert40',on?'1':'0')
+  sync40()
+  if($('sheet23').open)sheet23(1)
+ }catch{alert('Nie udało się zmienić powiadomień.')}
+ finally{toggle40.busy=false}
+}
+function sync40(){
+ const end=enabled40()&&until>Date.now()&&!dirty18?until:0
+ if(sync40.last===end)return
+ sync40.last=end
+ window.grizzlyIOS.rest(end).catch(()=>{if(sync40.last===end)flash20('Nie udało się zmienić powiadomienia')})
 }

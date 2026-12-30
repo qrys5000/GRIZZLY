@@ -1,9 +1,9 @@
 {
   "name": "grizzly",
-  "version": "0.33.0",
+  "version": "0.40.0",
   "private": true,
   "scripts": {
     "test:chrome": "node ux.cjs && node gym23.cjs && node theme27.cjs && node timeline30.cjs && node daily-ui31.cjs && node sync-ui32.cjs && node audit-ui33.cjs",
-    "test": "node test07.cjs && node cloud-test07.cjs && node edge-test07.cjs && node cors-test.cjs && node sw-test07.cjs && node features10.cjs && node month10.cjs && node report10.cjs && node profiles11.cjs && node recovery14.cjs && node coach15.cjs && node week16.cjs && node adaptive17.cjs && node volume18.cjs && node session19.cjs && node quickFood20.cjs && node schedule20.cjs && node week21.cjs && node coach22.cjs && node cloud24.cjs && node apple25.cjs && node exercise26.cjs && node nutrition27.cjs && node planner28.cjs && node daily31.cjs && node sync32.cjs && node audit33.cjs"
+    "test": "node test07.cjs && node cloud-test07.cjs && node edge-test07.cjs && node cors-test.cjs && node sw-test07.cjs && node features10.cjs && node month10.cjs && node report10.cjs && node profiles11.cjs && node recovery14.cjs && node coach15.cjs && node week16.cjs && node adaptive17.cjs && node volume18.cjs && node session19.cjs && node quickFood20.cjs && node schedule20.cjs && node week21.cjs && node coach22.cjs && node cloud24.cjs && node apple25.cjs && node exercise26.cjs && node nutrition27.cjs && node planner28.cjs && node daily31.cjs && node sync32.cjs && node audit33.cjs && node release40.cjs"
   }
 }
