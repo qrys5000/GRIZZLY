@@ -2,6 +2,16 @@
 
 I built GRIZZLY to keep my workouts and meals in one place on my phone. I can log sets in the gym without a connection, track what I ate and compare two months without moving everything into a spreadsheet. The interface is in Polish.
 
+## Faster logging in 0.20
+
+On **Dziś**, I can jump straight to a meal, measurements, my daily check-in or cardio. Switching tabs keeps the unfinished fields in memory for the current day and profile. Reloading the page clears drafts. I still need to save each entry.
+
+I type `ryz` to find rice, pick a portion and check calories and protein before saving. The star pins a product. **Porcja** corrects a single product in today's log and adjusts the pantry by the difference if I used stock. For a recipe I undo the whole serving. The home screen skips excluded recipes and shows up to three alternatives with missing quantities. Opening a suggestion leaves my plan alone.
+
+At the gym I can copy weight and reps, adjust them with the buttons and choose RIR for this set. **Popraw** lets me correct a working set while the workout is open.
+
+In **Dieta → Godziny treningów** I enter one free window per planned training day. I can also paste lines like `2027-01-05 17:30 18:30` from Shortcuts for the selected week. Times use the device's time zone. I review the estimated end time before saving. If a workout won't fit, I can change the window or mark that day busy. Empty times keep an all-day event. Calendar export is a one-time ICS file. I haven't verified repeat imports on an iPhone yet.
+
 ## Workout changes in 0.19
 
 I check **Seria rozgrzewkowa** before saving a warm-up. It only needs weight and reps. The next entry defaults to a working set. Warm-ups stay in the daily journal and the CSV export, outside the records, progression suggestions, rest timer and working set totals. Saving a warm-up alone won't advance the A/B rotation.

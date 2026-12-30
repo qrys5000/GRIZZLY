@@ -7,7 +7,7 @@ I started GRIZZLY because I wanted to check my last set, log the next one and ge
 | Version | What's in it |
 | --- | --- |
 | [0.7.1 on main](https://github.com/qrys5000/GRIZZLY/tree/main) | Workout and meal logging, manual Supabase backups and an optional AI coach |
-| [0.19 beta](https://github.com/qrys5000/GRIZZLY/pull/1) | Separate warm-ups, weekly sets by muscle group, timed workouts, exercise swaps, dark mode and meal planning by expiry date |
+| [0.20 beta](https://github.com/qrys5000/GRIZZLY/pull/1) | Quick set entry, portion corrections, pantry suggestions, workout time windows, exercise swaps and dark mode |
 
 The [beta guide](https://github.com/qrys5000/GRIZZLY/blob/feature/private-beta-profiles/BETA.md) covers the weekly routine, backup recovery and browser tests. The [roadmap](ROADMAP.md) lists what I want to try next.
 

@@ -22,9 +22,9 @@ I want to open the app on Saturday, plan groceries, cook on Sunday and get throu
 
 ## 0.20 · Fit sessions around my calendar
 
-- Accept available time windows from iOS Shortcuts, using dates and times without event names or locations.
-- Preview a week with an unavailable day, a short window and a missed session. Explain what moved and keep completed sessions fixed.
-- Export timed events with stable IDs. Test duplicate imports, daylight saving changes and rescheduling in Apple Calendar.
+- I can paste free windows from Shortcuts and preview the start and estimated end of each session. I only need dates and times.
+- I can jump to the next workout from Home. Short windows and times that have already passed get flagged before saving.
+- Next I want to compare the original and revised week side by side after a missed session, then check duplicate imports and rescheduling in Apple Calendar on my phone.
 
 **Check** · A 45-minute slot must never silently become a 60-minute workout. If the week doesn't fit, show the conflict and let me decide what to move. The existing ICS export is a snapshot.
 
