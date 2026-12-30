@@ -1,0 +1,11 @@
+const fs=require('fs'),assert=require('assert/strict')
+eval(fs.readFileSync('test07.cjs','utf8').split(';(async')[0]+ ';global.run10=start()')
+let r=global.run10
+assert.equal(r('prior10("2026-01")'),'2025-12')
+assert.equal(r('month10("2024-02").period'),'2024-02 · 1–29')
+r('go(3);db.days={"2024-02-01":{sleep:7,steps:0,meals:[["X",150,80,10,-1]]},"2024-02-29":{steps:200,meals:[]}};db.log=[{date:"2024-02-29",type:"A",sets:[["Test",45,7,2]],pain:true}];$("month10").value="2024-02";draft10()')
+assert.equal(r('month10("2024-02",28).logs.length'),0)
+let t=r('$("out10").value')
+assert.match(t,/Test \/ 45 \/ 7 \/ 2/);assert.match(t,/120 \(1 dzień\)/);assert.match(t,/100 \(2 dni\)/);assert.doesNotMatch(t,/Średni sen|pain/)
+r('$("sleep10").checked=true;draft10()');assert.match(r('$("out10").value'),/Średni sen/)
+console.log('Month PASS')
