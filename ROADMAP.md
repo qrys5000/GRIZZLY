@@ -52,3 +52,11 @@ I want to open the app on Saturday, plan groceries, cook on Sunday and get throu
 - Rehearse JSON recovery, a failed local write and a failed network request. Check the mobile layout at 320, 393 and 430 pixels.
 
 After a week of use I'll review when I left the app, what I entered twice and which suggestions I ignored. Those results can change the order of the next releases.
+
+## iOS release plan
+
+1. Keep the web app for personal use on the iPhone 15. Use a stable origin, test offline workouts and verify a JSON round trip before moving devices. Check access from a signed-out browser before storing private data.
+2. Prototype an iOS build with Capacitor on a Mac with Xcode. Bundle the interface locally. Keep workout and nutrition logic shared. Separate web cache updates from native releases. Test safe areas, dark appearance, background timers, camera permissions and local reminders.
+3. Rehearse migration from Safari into a fresh app sandbox with a test journal. Compare dates, sets, portions and totals. Keep the original until the restored journal survives a restart and an upgrade. Never assume shared storage.
+4. Before external testing, remove personal defaults, isolate accounts, test deletion and recovery, document data use and cap per-user AI costs. Keep HealthKit optional and request only the permissions needed for a chosen feature.
+5. Budget Apple Developer Program membership for TestFlight and App Store distribution once the prototype works on hardware. Check current Apple pricing, privacy requirements and review guidelines again before submission.

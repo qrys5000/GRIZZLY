@@ -1,3 +1,37 @@
+# Grizzly 0.28
+
+Open the calendar, select this week or next week, and expand **Zaplanuj treningi i posiłki**. Mark busy days and fill both ends of any training window. Empty pairs allow untimed sessions. The preview skips expired or too-short slots and lists shopping and time estimates. Keep meals or select a planning mode. Review changes and use **Zastosuj propozycję** to save. Pinned dishes, logged meals and workouts are preserved. Re-exporting the calendar does not remove older events.
+
+# Grizzly 0.27 preview
+
+Sport is the default when no theme is saved. Under Profil i wygląd choose Jasny, Nocny or System independently. Dieta → Szczegóły makro i etykiety provides per-product labels and optional daily goals. The planner uses carbohydrate, fat and fibre goals. Sugar and salt are informational. Generic values are rough estimates. Missing values are not zero. Existing food logs keep their original values. Daily CSV omits incomplete nutrient totals. The local water log is independent of meals. Choose a menu mode before generating the week.
+
+Run npm test and node theme27.cjs for the latest tests.
+
+# Grizzly 0.26 local preview
+
+The four primary pages stay available in the navigation. The central plus opens quick actions. The profile button opens appearance, account, import and recovery. Forest is the default. Start from the home banner for a focused workout. The training tab still includes the whole routine. Repeating a completed set copies its RIR too. Check it before saving. Exercise notes are in the journal and its backups, excluded from AI payloads.
+
+Cloud upload is opt-in per local account. It sends full snapshots with revision checks while signed in and open. Local writes coalesce. A connection event, tab return or sign-in retries pending uploads. Review cloud status and use the manual comparison before switching devices. Downloads are manual. Restoring a journal disables automatic upload. There is no automatic conflict merge. A local restore point captures the previous journal before the first changed save each day, up to three days if storage allows. Keep private JSON exports separately.
+
+Shortcuts files are semicolon-separated date, sleep HH:mm, steps, kg, resting pulse and km. Use ISO dates for the last 31 days. Missing values are skipped. Existing measurements stay intact. Exports warn about repeated calendar downloads. This is not a direct HealthKit integration.
+
+Run npm test and use the installed Chrome with Playwright for node gym23.cjs and node ux.cjs. Run node mobile-test.cjs with Playwright browsers installed. The release was tested on Chrome with a simulated backend. Real accounts, physical iPhone, Apple Calendar and Watch still need verification.
+
+# Grizzly 0.22 beta
+
+Choose **Wolę ten wariant** during a swap and log a working set on two different days within 28 days. In **Postępy → Tydzień**, accept the suggested ordering or hide the prompt for 28 days. Edit, pause or delete the saved choice under **Pamięć trenera**. Removing a preference keeps the session history and snoozes the suggestion. Older swaps have no session reference. The weekly check-in uses the selected obstacle locally, without sending the written response to the API.
+
+# Grizzly 0.21 beta
+
+Use **Dieta → Lodówka** for individual packs. Zero removes a pack. Unspecified dates are used last. The next shopping week reserves current demand first. Enter package sizes in grams and prices per kilogram in the budget panel. The shopping list rounds up only products with a saved pack size.
+
+**Postępy → Tydzień** shows seven days of entries, a local weekly check-in and an optional paste from Shortcuts (YYYY-MM-DD;HH:mm;steps). Existing values are preserved. The check-in is stored in the diary and backups. It is not sent to the coach API. Use **Pamięć trenera** for recipe preferences.
+
+Before changing availability, save a schedule snapshot to compare it later. The calendar export remains a one-time ICS. Test on a real iPhone before relying on repeat imports.
+
+Run npm test for local regressions, node ux.cjs with Playwright and installed Chrome for expanded forms, and node mobile-test.cjs with Chromium and WebKit for the offline suite.
+
 # GRIZZLY
 
 I built GRIZZLY to keep my workouts and meals in one place on my phone. I can log sets in the gym without a connection, track what I ate and compare two months without moving everything into a spreadsheet. The interface is in Polish.
