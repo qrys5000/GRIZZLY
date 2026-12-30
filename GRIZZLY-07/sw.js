@@ -1,4 +1,4 @@
-const cacheName='grizzly-028-v1'
+const cacheName='grizzly-033-v1'
 const files=['./','./index.html','./app.js','./manifest.webmanifest','./icon.png','./wood.png']
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
@@ -6,7 +6,7 @@ self.addEventListener('install',event=>{
   const entries=await Promise.all(files.map(async path=>{
    const response=await fetch(path==='./index.html'?'./':path,{cache:'no-store',redirect:'error'})
    if(!response.ok)throw Error('Offline asset '+path)
-   if(path==='./app.js'&&!(await response.clone().text()).includes('function proposal28('))throw Error('Old app')
+   if(path==='./app.js'&&!(await response.clone().text()).includes('function batch33('))throw Error('Old app')
    if(path.endsWith('/')||path.endsWith('.html')){
     if(!(await response.clone().text()).includes('app.js'))throw Error('Invalid shell')
    }
@@ -18,7 +18,7 @@ self.addEventListener('install',event=>{
 })
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
  await self.clients.claim()
- for(const key of await caches.keys())if(["grizzly-027-v1","grizzly-026-v1","grizzly-025-v1","grizzly-024-v1","grizzly-022-v1","grizzly-021-v1","grizzly-020-v1","grizzly-019-v1","grizzly-018-v1","grizzly-017-v1","grizzly-016-v1","grizzly-015-v1","grizzly-014-v1","grizzly-013-v1","grizzly-012-v2","grizzly-012-v1","grizzly-011-v2","grizzly-011-v1","grizzly-010-v1","grizzly-09-v1","grizzly-07-v2","grizzly-07-v3","grizzly-08-v1"].includes(key)||/^grizzly-0[457]-v1$/.test(key))await caches.delete(key)
+ for(const key of await caches.keys())if(["grizzly-032-v1","grizzly-031-v1","grizzly-030-v1","grizzly-029-v1","grizzly-028-v1","grizzly-027-v1","grizzly-026-v1","grizzly-025-v1","grizzly-024-v1","grizzly-022-v1","grizzly-021-v1","grizzly-020-v1","grizzly-019-v1","grizzly-018-v1","grizzly-017-v1","grizzly-016-v1","grizzly-015-v1","grizzly-014-v1","grizzly-013-v1","grizzly-012-v2","grizzly-012-v1","grizzly-011-v2","grizzly-011-v1","grizzly-010-v1","grizzly-09-v1","grizzly-07-v2","grizzly-07-v3","grizzly-08-v1"].includes(key)||/^grizzly-0[457]-v1$/.test(key))await caches.delete(key)
 })()))
 self.addEventListener('fetch',event=>{
  const req=event.request,u=new URL(req.url)

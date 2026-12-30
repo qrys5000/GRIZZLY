@@ -339,8 +339,86 @@ nav button{font-weight:600;font-size:11px}
 .day28{display:grid;grid-template-columns:1fr 1.15fr 1.4fr;gap:6px;font-size:14px;padding-block:10px;border-top:1px solid var(--line)}
 #result28 h3{margin-bottom:4px}
 #result28 p{margin:6px 0 12px}
+#tools23 button[aria-pressed=true]{background:var(--ink);color:var(--surface)}
+#tools23 button[aria-pressed=true] path{fill:currentColor}
+#tools23 button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(max-width:365px){header{gap:4px;font-size:18px}header>svg{width:28px}#tools23{gap:2px}}
+.timeline30{display:grid;gap:12px;min-width:0}
+.timeline30 h2{margin:0;font-size:21px}
+.event30{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;position:relative;align-items:start}
+.time30{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;padding-top:16px;text-align:center}
+.time30:after{content:"";position:absolute;top:43px;bottom:-6px;left:25px;border-left:1px solid var(--line)}
+.food30{border-radius:18px;background:var(--surface);border:1px solid var(--line);padding:10px 12px;overflow-wrap:anywhere}
+.food30 details{flex:1;min-width:0;margin:0;padding:0}
+.food30 summary{display:block;font-weight:680;min-height:44px;padding:10px 0;font-size:15px;line-height:1.28}
+.food30 summary:after{font-size:11px}
+.food30 .row{align-items:flex-start}
+.food30 .row>button{margin:0;padding:0;width:44px;height:44px;min-height:44px;flex-shrink:0;background:var(--soft);color:var(--ink);font-size:21px;border-radius:15px}
+.food30 .row>button.ate30{background:#def47e;color:#17221a}
+.food30 small,.session30 small{display:block;font-size:13px}
+.timeline30 .session30{padding:16px;border-radius:21px;min-height:0;display:block;margin:0;overflow-wrap:anywhere;background:linear-gradient(125deg,#18352a,#344328);color:white}
+.session30 h1{max-width:none;font-size:21px;margin:6px 0;letter-spacing:-.03em}
+.session30 small,.session30 p{color:#e0eade;margin:5px 0}
+.session30 button{padding:9px 10px;width:100%;margin:5px 0 0;border-radius:14px}
+.timeline30 .session30 button.alt30{background:#ffffff19;color:white}
+.last30{margin-top:12px;font-size:13px}
+
+.fields30{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.fields30 input{width:100%;min-width:0}
+@media(min-width:850px){.timeline30{max-width:660px;width:100%;margin:auto}}
+@media(max-width:365px){.event30{grid-template-columns:45px minmax(0,1fr);gap:5px}.time30{font-size:12px}.timeline30 .session30{padding:12px}.food30{padding:9px}}
+
+.dashboard23 .rings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;background:none;border:0;padding:0;box-shadow:none}
+.dashboard23 .rings>div{display:flex;flex-direction:column;align-items:flex-start;gap:3px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 9px;min-width:0}
+.dashboard23 .rings>div>b{order:-1;align-self:start;margin:0;font-size:13px;font-weight:600;color:var(--c)}
+.dashboard23 .rings .dial{display:block;width:100%;height:auto;max-width:none;aspect-ratio:auto;background:none;text-align:left;margin:0}
+.dashboard23 .rings .dial b{font-size:21px;letter-spacing:-.03em}
+.dashboard23 .rings .dial:before{display:none}
+.dashboard23 .rings .dial:after{display:block;width:100%;content:"";height:5px;border-radius:4px;margin:5px 0;background:linear-gradient(to right,var(--tone) var(--pct),var(--soft) var(--pct))}
+.dashboard23 .rings small{font-size:12px}
+.dashboard23 .last30{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dashboard23 .last30>div{grid-column:span 2;line-height:1.45}
+.dashboard23 .last30 button.alt30{width:100%;margin:0}
+.food30 summary:after{content:"";display:inline-block;width:6px;height:6px;margin:0 0 3px 8px;transform:rotate(45deg);border:solid currentColor;border-width:0 1.5px 1.5px 0}
+.food30 details[open] summary:after{transform:rotate(225deg);margin-bottom:0}
+@media(max-width:365px){.dashboard23 .rings>div{padding:9px 5px}.dashboard23 .rings small{font-size:11px}}
+
+.timeline30 .prep31{margin:0;padding:0 13px;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow-wrap:anywhere}
+.timeline30 .prep31 summary,.timeline30 .insight31 summary{padding:13px 0;font-weight:650;font-size:14px;min-height:46px;color:inherit}
+.timeline30 .prep31[open]{padding-bottom:12px}
+.timeline30 .insight31{margin:6px 0;padding:0 10px;background:#ffffff12;border:1px solid #ffffff24;color:#e3f7a4;border-radius:13px}
+.timeline30 .insight31[open]{padding-bottom:10px}
+.timeline30 .insight31 p{line-height:1.45;font-size:14px;margin:6px 0}
+.timeline30 .food30 details[open]{width:100%;flex-basis:100%}
+.timeline30 .food30 .row:has(details[open]){flex-wrap:wrap}
+.options31{border-top:1px solid var(--line);margin:10px 0;padding:10px 0}
+.options31 button{display:block;font-size:14px;height:auto;white-space:normal}
+.options31 button small{display:block;font-weight:450;margin-top:3px}
+
+.timeline30 .session30 button{margin:6px 0 0;white-space:normal;height:auto;min-height:46px}
+.timeline30 .session30 .last30 button{margin:0}
+.timeline30 .session30 button.alt30{background:#ffffff18;border:1px solid #ffffff20}
+
+#sync32[hidden],#retry32[hidden]{display:none}
+#sync32{display:block;width:100%;margin:8px 0 0;padding:10px 12px;min-height:44px;background:var(--soft);border:1px solid var(--line);color:var(--ink);font-size:14px;text-align:left;overflow-wrap:anywhere}
+#profile32{margin:6px 0 14px;font-weight:600}
+#diff24:not(:empty){border-top:1px solid var(--line);padding-top:12px;line-height:1.55;overflow-wrap:anywhere}
+#auto24 .chip{min-height:44px}
+#account16,#files16{scroll-margin-top:calc(16px + env(safe-area-inset-top))}
+@media(max-width:600px){input:not([type=checkbox],[type=radio]),select,textarea{font-size: max(16px,1em)}dialog{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);overflow-y:auto;overscroll-behavior:contain}}
+
+#saved33 .items33{max-height:245px;overflow:auto;overscroll-behavior:contain}
+#saved33 [hidden]{display:none}
+#saved33 .outline{display:block;text-align:left;overflow-wrap:anywhere;white-space:normal;height:auto;padding:10px}
+#saved33 .chip{flex:0 0 44px;min-height:44px}
+#saved33 small,#cook33 small{display:block;font-weight:450;margin-top:4px}
+#product9 .remember33{display:flex;align-items:center;gap:10px;min-height:46px}
+.remember33 input{width:20px;height:20px;flex-shrink:0}
+#cook33>details{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:4px 14px;overflow-wrap:anywhere}
+#cook33 summary{padding:12px 0;min-height:46px}
+#cook33 textarea{width:100%;min-height:180px;font-size:16px}
 </style><link rel=manifest href="./manifest.webmanifest"><meta name=apple-mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-title content=GRIZZLY><link rel=apple-touch-icon href="./icon.png">
-<body><output hidden id="flash20" role="status" aria-live="polite"></output><header><svg width=35 height=35 viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M7 15C0 7 9 2 14 8Q20 5 26 8C32 2 40 8 33 15L34 23 25 33Q20 37 15 33L6 23Z"/><path d="M11 16l5 2m13-2-5 2M17 25h6l-3 3zM20 28v3"/></svg> GRIZZLY <small id="date"></small><div id="tools23"></div></header><dialog id="sheet23" aria-labelledby="sheetTitle23"></dialog><small id="mode" style="color:var(--c)">Uruchamianie…</small><output id="warning"></output><div id="profile11"></div><main id="app"><h1>Twój dziennik</h1><section>Jeśli ten ekran pozostaje widoczny, otwórz adres GRIZZLY bezpośrednio w Safari, włącz JavaScript i odśwież stronę.</section></main><nav id="nav"></nav><button hidden id="rest" ></button>
+<body><output hidden id="flash20" role="status" aria-live="polite"></output><header><svg width=35 height=35 viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M7 15C0 7 9 2 14 8Q20 5 26 8C32 2 40 8 33 15L34 23 25 33Q20 37 15 33L6 23Z"/><path d="M11 16l5 2m13-2-5 2M17 25h6l-3 3zM20 28v3"/></svg> GRIZZLY <small id="date"></small><div id="tools23"></div></header><dialog id="sheet23" aria-labelledby="sheetTitle23"></dialog><small id="mode" style="color:var(--c)">Uruchamianie…</small><output id="warning"></output><div id="profile11"></div><button id="sync32" class="outline" data-action="pick23(9)" hidden></button><main id="app"><h1>Twój dziennik</h1><section>Jeśli ten ekran pozostaje widoczny, otwórz adres GRIZZLY bezpośrednio w Safari, włącz JavaScript i odśwież stronę.</section></main><nav id="nav"></nav><button hidden id="rest" ></button>
 <script src="./app.js"></script></body></html>
 
 
