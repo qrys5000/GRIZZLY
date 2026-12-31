@@ -1,6 +1,6 @@
 {
   "name": "grizzly-ios",
-  "version": "0.40.0",
+  "version": "0.45.0",
   "private": true,
   "scripts": {
     "stage": "node stage.cjs",

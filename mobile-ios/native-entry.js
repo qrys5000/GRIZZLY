@@ -16,6 +16,12 @@ if(Capacitor.getPlatform()==='ios' && Capacitor.isNativePlatform()){
    finally{await Filesystem.deleteFile(file).catch(()=>{})}
   },
   async permission(){return (await alerts.requestPermissions()).display==='granted'},
+  async weekly(time){
+   const id=45001
+   if(!time)return alerts.cancel({notifications:[{id}]})
+   const [hour,minute]=time.split(':').map(Number)
+   await alerts.schedule({notifications:[{id,title:'GRIZZLY',body:'Niedzielny przegląd',schedule:{on:{weekday:1,hour,minute,second:0},repeats:true}}]})
+  },
   rest(end){
    queue=queue.catch(()=>{}).then(async()=>{
     await alerts.cancel({notifications:[{id}]})
